@@ -1,0 +1,28 @@
+{
+  "id": "lobito",
+  "name": "Lobito",
+  "faction": "ALLY",
+  "color": "#FDFDFD",
+  "stats": {
+    "hp": 50,
+    "atk": 10,
+    "armor": 0,
+    "resistance": 0,
+    "speed": 4,
+    "range": 3,
+    "reload": 2.0,
+    "dcd": 3.0,
+    "cost": 50
+  },
+  "icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png",
+    "dcd": "deploy-cooldown-icon.png",
+    "cost": "cost-icon.png"
+  }
+}

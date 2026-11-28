@@ -10,6 +10,7 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+  width: 100vw;
   height: 100vh;
   overflow: hidden;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -17,8 +18,9 @@ body {
 
 #game-wrapper {
   position: relative;
-  width: 960px;
-  height: 540px;
+  width: min(960px, 100vw);
+  aspect-ratio: 16 / 9;
+  max-height: 100vh;
   border: 4px solid #0f0f1a;
   border-radius: 12px;
   overflow: hidden;
@@ -35,6 +37,7 @@ canvas {
 #ui-layer {
   position: absolute;
   inset: 0;
+  z-index: 10;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -42,7 +45,7 @@ canvas {
   padding: 45px 20px;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.8s ease;
+  transition: opacity 0.35s ease;
 }
 
 #ui-layer.visible {
@@ -61,7 +64,7 @@ canvas {
 }
 
 h1 {
-  font-size: 3.6rem;
+  font-size: clamp(2rem, 5vw, 3.6rem);
   font-weight: 900;
   color: #ffffff;
   letter-spacing: 3px;
@@ -111,6 +114,11 @@ button#btn-play:hover {
 button#btn-play:active {
   transform: translateY(4px);
   box-shadow: 0 2px 0 #1e272e;
+}
+
+button#btn-play:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 4px;
 }
 
 .hint {

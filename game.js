@@ -4,19 +4,21 @@ const uiLayer = document.getElementById('ui-layer');
 const btnPlay = document.getElementById('btn-play');
 const menuOst = document.getElementById('menu-ost');
 
-// Configuración de tiempos de la intro (en segundos)
+// Configuración de tiempos de la intro y transición al cielo (en segundos)
 const TIMING = {
   waitBeforePan: 2.0,    // Espera inicial de 2s sobre la pradera
   zoomInDuration: 1.2,   // Zoom in ligero
   zoomOutDuration: 1.8,  // Zoom out panorámico (junto al fade in del OST)
   ostFadeDuration: 2.2,  // Duración del fade in del audio
-  targetVolume: 0.75     // Volumen máximo del OST (0.0 a 1.0)
+  targetVolume: 0.75,    // Volumen máximo del OST (0.0 a 1.0)
+  skyPanDuration: 0.9    // Duración del movimiento de cámara hacia el cielo
 };
 
 const STORAGE_KEY = 'battle_wolfies_last_session';
 
 const MENU_BACKGROUNDS = {
-  initiation_meadows: 'backgrounds/initiation_meadows_menu.png'
+  initiation_meadows: 'backgrounds/initiation_meadows_menu.png',
+  initiation_woodhouse: 'backgrounds/initiation_woodhouse_menu.png'
 };
 
 function loadSessionProgress() {
@@ -36,6 +38,9 @@ function loadSessionProgress() {
 }
 
 function resolveMenuBackgroundKey(chapter, stage) {
+  if (chapter === 0 && stage === 10) {
+    return 'initiation_woodhouse';
+  }
   if (chapter === 0 && stage >= 1 && stage <= 9) {
     return 'initiation_meadows';
   }
@@ -62,9 +67,13 @@ function setLastBattleStage(chapter, stage) {
   }
 }
 
-// Estado general
-let state = 'INTRO'; // 'INTRO' | 'MENU'
+// Estado general: 'INTRO' | 'MENU' | 'SKY_SELECT'
+let state = 'INTRO';
 let introTime = 0;
+let skyAnimTime = 0;
+let skyStartLift = 0;
+let skyTargetLift = 0;
+let skyAnimating = false;
 let globalTime = 0;
 let lastTimestamp = 0;
 
@@ -77,7 +86,8 @@ let pendingOstPlay = false;
 // Cámara
 const camera = {
   zoom: 1.28,
-  offsetY: -25
+  offsetY: -25,
+  skyLift: 0 // Desplazamiento vertical adicional hacia el cielo (en px)
 };
 
 // Tropas en espera: aliados (borde azul) y enemigos (borde rojo)
@@ -99,19 +109,92 @@ const enemies = [
   { x: 820, y: 438, r: 23, color: '#8c7ae6', phase: 2.2, speed: 4.0 }
 ];
 
+// Overlay para elegir Chapters / Subchapters en el cielo
+const skyOverlay = document.createElement('div');
+skyOverlay.id = 'sky-mode-overlay';
+skyOverlay.style.cssText = `
+  position: fixed;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  z-index: 20;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  font-family: system-ui, -apple-system, sans-serif;
+`;
+skyOverlay.innerHTML = `
+  <h2 style="color:#fff;font-size:clamp(1.6rem,3.5vw,2.4rem);text-shadow:0 3px 12px rgba(10,30,60,0.55);margin:0;">
+    Selecciona tu camino
+  </h2>
+  <div style="display:flex;flex-wrap:wrap;gap:14px;justify-content:center;padding:0 16px;">
+    <button id="sky-btn-chapters" type="button" style="
+      padding:18px 28px;border-radius:14px;border:2px solid rgba(255,255,255,0.75);
+      background:rgba(15,35,68,0.78);color:#fff;font-size:1.2rem;font-weight:800;cursor:pointer;
+      box-shadow:0 8px 20px rgba(0,0,0,0.28);
+    ">Chapters</button>
+    <button id="sky-btn-subchapters" type="button" style="
+      padding:18px 28px;border-radius:14px;border:2px solid rgba(255,255,255,0.45);
+      background:rgba(15,35,68,0.58);color:#fff;font-size:1.2rem;font-weight:800;cursor:pointer;
+      box-shadow:0 8px 20px rgba(0,0,0,0.25);
+    ">Subchapters</button>
+  </div>
+  <div id="sky-subchapter-msg" style="
+    display:none;padding:10px 18px;border-radius:10px;
+    background:rgba(15,23,42,0.88);border:1px solid #7dd3fc;color:#e0f2fe;
+    font-weight:600;font-size:0.95rem;text-align:center;max-width:90vw;
+  ">Primero probemos que tal sale esto (ya vendrá pronto :3)</div>
+  <button id="sky-btn-back" type="button" style="
+    padding:8px 18px;border-radius:10px;border:1px solid rgba(255,255,255,0.55);
+    background:rgba(15,23,42,0.6);color:#fff;font-weight:600;cursor:pointer;
+  ">Volver</button>
+`;
+document.body.appendChild(skyOverlay);
+
+const btnChapters = document.getElementById('sky-btn-chapters');
+const btnSubchapters = document.getElementById('sky-btn-subchapters');
+const btnSkyBack = document.getElementById('sky-btn-back');
+const subchapterMsg = document.getElementById('sky-subchapter-msg');
+let subchapterMsgTimer = null;
+let overlayHideTimeout = null;
+
+function setSkyOverlayVisible(visible) {
+  clearTimeout(overlayHideTimeout);
+
+  if (visible) {
+    skyOverlay.style.display = 'flex';
+    requestAnimationFrame(() => {
+      skyOverlay.style.opacity = '1';
+      skyOverlay.style.pointerEvents = 'auto';
+    });
+  } else {
+    skyOverlay.style.opacity = '0';
+    skyOverlay.style.pointerEvents = 'none';
+    subchapterMsg.style.display = 'none';
+    overlayHideTimeout = setTimeout(() => {
+      if (state !== 'SKY_SELECT') {
+        skyOverlay.style.display = 'none';
+      }
+    }, 350);
+  }
+}
+
 function easeInOutCubic(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
 function triggerMenuOstFadeIn() {
-  if (ostStarted || ostFading) return;
+  if (!menuOst || ostStarted || ostFading) return;
 
   menuOst.volume = 0;
   ostFadeElapsed = 0;
 
   const playPromise = menuOst.play();
 
-  if (playPromise !== undefined) {
+  if (playPromise && typeof playPromise.then === 'function') {
     playPromise
       .then(() => {
         menuOst.volume = 0;
@@ -131,7 +214,7 @@ function triggerMenuOstFadeIn() {
 }
 
 function updateOstFade(dt) {
-  if (!ostFading) return;
+  if (!menuOst || !ostFading) return;
 
   const safeDt = Math.min(dt, 0.1);
   ostFadeElapsed += safeDt;
@@ -145,16 +228,48 @@ function updateOstFade(dt) {
   }
 }
 
+function startSkyPanTo(targetLift) {
+  skyStartLift = camera.skyLift;
+  skyTargetLift = targetLift;
+  skyAnimTime = 0;
+  skyAnimating = true;
+}
+
+function openSkyTransition() {
+  if (state !== 'MENU') return;
+  if (btnPlay) btnPlay.blur();
+  state = 'SKY_SELECT';
+  startSkyPanTo(-canvas.height * 0.65);
+  if (uiLayer) uiLayer.classList.remove('visible');
+  setSkyOverlayVisible(true);
+}
+
+function closeSkyTransition() {
+  if (state !== 'SKY_SELECT') return;
+  state = 'MENU';
+  startSkyPanTo(0);
+  if (uiLayer) uiLayer.classList.add('visible');
+  setSkyOverlayVisible(false);
+}
+
 function resetIntro() {
   state = 'INTRO';
   introTime = 0;
+  skyAnimTime = 0;
+  skyStartLift = 0;
+  skyTargetLift = 0;
+  skyAnimating = false;
   camera.zoom = 1.28;
   camera.offsetY = -25;
-  uiLayer.classList.remove('visible');
+  camera.skyLift = 0;
+  if (uiLayer) uiLayer.classList.remove('visible');
+  setSkyOverlayVisible(false);
 
-  menuOst.pause();
-  menuOst.currentTime = 0;
-  menuOst.volume = 0;
+  if (menuOst) {
+    menuOst.pause();
+    menuOst.currentTime = 0;
+    menuOst.volume = 0;
+  }
   ostStarted = false;
   ostFading = false;
   ostFadeElapsed = 0;
@@ -189,7 +304,17 @@ function update(dt) {
       camera.zoom = 1.0;
       camera.offsetY = 0;
       state = 'MENU';
-      uiLayer.classList.add('visible');
+      if (uiLayer) uiLayer.classList.add('visible');
+    }
+  }
+
+  if (skyAnimating) {
+    skyAnimTime = Math.min(skyAnimTime + dt, TIMING.skyPanDuration);
+    const p = easeInOutCubic(skyAnimTime / TIMING.skyPanDuration);
+    camera.skyLift = skyStartLift + (skyTargetLift - skyStartLift) * p;
+    if (p >= 1) {
+      camera.skyLift = skyTargetLift;
+      skyAnimating = false;
     }
   }
 
@@ -197,24 +322,30 @@ function update(dt) {
 }
 
 function drawMeadowBackground() {
-  const isMeadowStage =
-    sessionProgress.chapter === 0 &&
-    sessionProgress.stage >= 1 &&
-    sessionProgress.stage <= 9;
+  const bgKey = resolveMenuBackgroundKey(sessionProgress.chapter, sessionProgress.stage);
+  const hasImage = menuBgImage.complete && menuBgImage.naturalWidth > 0;
 
-  if (isMeadowStage && menuBgImage.complete && menuBgImage.naturalWidth > 0) {
-    // Margen extra para cubrir el zoom in / zoom out sin mostrar bordes vacíos
-    ctx.drawImage(menuBgImage, -150, -150, canvas.width + 300, canvas.height + 300);
-    return;
-  }
-
-  // Respaldo mientras carga la imagen o si está en otra etapa aún sin fondo asignado
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-  skyGrad.addColorStop(0, '#4bcffa');
-  skyGrad.addColorStop(0.65, '#a3e4ff');
+  // Extensión superior del cielo para cuando la cámara sube al elegir Chapters / Subchapters
+  const skyGrad = ctx.createLinearGradient(0, -canvas.height * 1.5, 0, canvas.height);
+  skyGrad.addColorStop(0, '#1b4f8c');
+  skyGrad.addColorStop(0.45, '#5bb2eb');
+  skyGrad.addColorStop(0.75, '#a3e4ff');
   skyGrad.addColorStop(1, '#dff9fb');
   ctx.fillStyle = skyGrad;
-  ctx.fillRect(-250, -250, canvas.width + 500, canvas.height + 500);
+  ctx.fillRect(-400, -canvas.height * 1.5 - 250, canvas.width + 800, canvas.height * 2.5 + 500);
+
+  if (hasImage && (bgKey === 'initiation_meadows' || bgKey === 'initiation_woodhouse')) {
+    ctx.drawImage(menuBgImage, -150, -150, canvas.width + 300, canvas.height + 300);
+
+    // Suaviza el borde superior de la imagen hacia el cielo al levantar la cámara
+    const fadeGrad = ctx.createLinearGradient(0, -150, 0, 90);
+    fadeGrad.addColorStop(0, '#1b4f8c');
+    fadeGrad.addColorStop(0.55, 'rgba(91, 178, 235, 0.65)');
+    fadeGrad.addColorStop(1, 'rgba(91, 178, 235, 0)');
+    ctx.fillStyle = fadeGrad;
+    ctx.fillRect(-200, -canvas.height * 1.2, canvas.width + 400, canvas.height * 1.2 + 90);
+    return;
+  }
 
   ctx.fillStyle = '#26de81';
   ctx.fillRect(-150, 415, canvas.width + 300, 180);
@@ -245,7 +376,7 @@ function draw() {
   ctx.save();
   ctx.translate(canvas.width / 2, canvas.height / 2);
   ctx.scale(camera.zoom, camera.zoom);
-  ctx.translate(-canvas.width / 2, -canvas.height / 2 + camera.offsetY);
+  ctx.translate(-canvas.width / 2, -canvas.height / 2 + camera.offsetY + camera.skyLift);
 
   drawMeadowBackground();
 
@@ -274,12 +405,34 @@ function unlockPendingAudio() {
 
 function startGame() {
   if (state !== 'MENU') return;
-  alert(`¡A la batalla! Capítulo ${sessionProgress.chapter} - Etapa ${sessionProgress.stage}`);
+  openSkyTransition();
 }
 
-btnPlay.addEventListener('click', () => {
+if (btnPlay) {
+  btnPlay.addEventListener('click', () => {
+    unlockPendingAudio();
+    startGame();
+  });
+}
+
+btnChapters.addEventListener('click', () => {
   unlockPendingAudio();
-  startGame();
+  alert(`Chapters · Capítulo ${sessionProgress.chapter} - Etapa ${sessionProgress.stage}`);
+});
+
+btnSubchapters.addEventListener('click', () => {
+  unlockPendingAudio();
+  subchapterMsg.textContent = 'Primero probemos que tal sale esto (ya vendrá pronto :3)';
+  subchapterMsg.style.display = 'block';
+  clearTimeout(subchapterMsgTimer);
+  subchapterMsgTimer = setTimeout(() => {
+    subchapterMsg.style.display = 'none';
+  }, 3200);
+});
+
+btnSkyBack.addEventListener('click', () => {
+  unlockPendingAudio();
+  closeSkyTransition();
 });
 
 window.addEventListener('pointerdown', unlockPendingAudio, { passive: true });
@@ -292,11 +445,17 @@ window.addEventListener('keydown', (e) => {
 
   if (e.code === 'Enter' || e.code === 'Space') {
     if (state === 'INTRO') {
+      e.preventDefault();
       introTime = fullIntroTime;
     } else if (state === 'MENU') {
+      e.preventDefault();
       startGame();
     }
+  } else if (e.code === 'Escape' && state === 'SKY_SELECT') {
+    e.preventDefault();
+    closeSkyTransition();
   } else if (e.code === 'KeyR') {
+    e.preventDefault();
     resetIntro();
   }
 });

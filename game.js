@@ -1,5 +1,6 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
+const gameWrapper = document.getElementById('game-wrapper') || document.body;
 const uiLayer = document.getElementById('ui-layer');
 const btnPlay = document.getElementById('btn-play');
 const menuOst = document.getElementById('menu-ost');
@@ -109,11 +110,11 @@ const enemies = [
   { x: 820, y: 438, r: 23, color: '#8c7ae6', phase: 2.2, speed: 4.0 }
 ];
 
-// Overlay para elegir Chapters / Subchapters en el cielo
+// Overlay para elegir Chapters / Subchapters dentro del marco del juego
 const skyOverlay = document.createElement('div');
 skyOverlay.id = 'sky-mode-overlay';
 skyOverlay.style.cssText = `
-  position: fixed;
+  position: absolute;
   inset: 0;
   display: none;
   flex-direction: column;
@@ -127,32 +128,32 @@ skyOverlay.style.cssText = `
   font-family: system-ui, -apple-system, sans-serif;
 `;
 skyOverlay.innerHTML = `
-  <h2 style="color:#fff;font-size:clamp(1.6rem,3.5vw,2.4rem);text-shadow:0 3px 12px rgba(10,30,60,0.55);margin:0;">
+  <h2 style="color:#fff;font-size:clamp(1.5rem,3.5vw,2.3rem);text-shadow:0 3px 12px rgba(10,30,60,0.6);margin:0;">
     Selecciona tu camino
   </h2>
   <div style="display:flex;flex-wrap:wrap;gap:14px;justify-content:center;padding:0 16px;">
     <button id="sky-btn-chapters" type="button" style="
-      padding:18px 28px;border-radius:14px;border:2px solid rgba(255,255,255,0.75);
-      background:rgba(15,35,68,0.78);color:#fff;font-size:1.2rem;font-weight:800;cursor:pointer;
-      box-shadow:0 8px 20px rgba(0,0,0,0.28);
+      padding:16px 28px;border-radius:14px;border:2px solid rgba(255,255,255,0.8);
+      background:rgba(15,35,68,0.82);color:#fff;font-size:1.15rem;font-weight:800;cursor:pointer;
+      box-shadow:0 8px 20px rgba(0,0,0,0.3);
     ">Chapters</button>
     <button id="sky-btn-subchapters" type="button" style="
-      padding:18px 28px;border-radius:14px;border:2px solid rgba(255,255,255,0.45);
-      background:rgba(15,35,68,0.58);color:#fff;font-size:1.2rem;font-weight:800;cursor:pointer;
+      padding:16px 28px;border-radius:14px;border:2px solid rgba(255,255,255,0.45);
+      background:rgba(15,35,68,0.62);color:#fff;font-size:1.15rem;font-weight:800;cursor:pointer;
       box-shadow:0 8px 20px rgba(0,0,0,0.25);
     ">Subchapters</button>
   </div>
   <div id="sky-subchapter-msg" style="
     display:none;padding:10px 18px;border-radius:10px;
-    background:rgba(15,23,42,0.88);border:1px solid #7dd3fc;color:#e0f2fe;
-    font-weight:600;font-size:0.95rem;text-align:center;max-width:90vw;
+    background:rgba(15,23,42,0.9);border:1px solid #7dd3fc;color:#e0f2fe;
+    font-weight:600;font-size:0.95rem;text-align:center;max-width:90%;
   ">Primero probemos que tal sale esto (ya vendrá pronto :3)</div>
   <button id="sky-btn-back" type="button" style="
-    padding:8px 18px;border-radius:10px;border:1px solid rgba(255,255,255,0.55);
-    background:rgba(15,23,42,0.6);color:#fff;font-weight:600;cursor:pointer;
+    padding:8px 18px;border-radius:10px;border:1px solid rgba(255,255,255,0.6);
+    background:rgba(15,23,42,0.65);color:#fff;font-weight:600;cursor:pointer;
   ">Volver</button>
 `;
-document.body.appendChild(skyOverlay);
+gameWrapper.appendChild(skyOverlay);
 
 const btnChapters = document.getElementById('sky-btn-chapters');
 const btnSubchapters = document.getElementById('sky-btn-subchapters');

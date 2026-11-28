@@ -1,0 +1,37 @@
+{
+  "id": "lobito_obrero",
+  "name": "Lobito Obrero",
+  "faction": "ENEMY",
+  "color": "#F59E0B",
+  "chapter0Multiplier": 0.5,
+  "stats": {
+    "hp": 30,
+    "atk": 4,
+    "armor": 0,
+    "resistance": 0,
+    "speed": 3,
+    "range": 4,
+    "reload": 4.0,
+    "dcd": 4.0,
+    "cost": 100
+  },
+  "wallSkill": {
+    "wallId": "pared_concreto",
+    "wallName": "Pared de Concreto",
+    "everyAttacks": 3,
+    "startCharged": true,
+    "hpMultiplier": 3,
+    "durationSeconds": 11.0
+  },
+  "icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png",
+    "dcd": "deploy-cooldown-icon.png",
+    "cost": "cost-icon.png"
+  }
+}

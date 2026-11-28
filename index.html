@@ -1,31 +1,157 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The Battle Wolfies</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Battle Wolfies (Prototype Edition)</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-
-  <div id="game-wrapper">
-    <canvas id="gameCanvas" width="960" height="540"></canvas>
-
-    <div id="ui-layer">
-      <div class="title-box">
+  <div id="app">
+    <!-- PANTALLA 1: MENÚ PRINCIPAL -->
+    <section id="screen-title" class="screen active">
+      <div class="title-card">
+        <span class="badge">PROTOTYPE EDITION</span>
         <h1>The Battle Wolfies</h1>
-        <div class="subtitle">PROTOTYPE EDITION</div>
+        <p class="subtitle">Initiation Meadows • Tactical Lane Battler</p>
+        <div class="title-actions">
+          <button id="btn-open-chapters" class="btn btn-primary">Chapters</button>
+          <button id="btn-toggle-audio" class="btn btn-secondary">Audio: OFF</button>
+        </div>
+        <p id="load-status" class="status-text">Cargando unidades JSON...</p>
+      </div>
+    </section>
+
+    <!-- PANTALLA 2: SELECTOR DE CAPÍTULOS -->
+    <section id="screen-chapters" class="screen">
+      <header class="top-bar">
+        <button id="btn-back-title" class="btn btn-ghost">← Menú</button>
+        <h2>Seleccionar Capítulo</h2>
+        <div class="currency-pill">Wolfichas: <span id="wallet-chapters">0</span> ¢</div>
+      </header>
+      <div class="chapters-grid">
+        <article class="chapter-card unlocked" data-chapter="0">
+          <div class="chapter-tag">CHAPTER 0</div>
+          <h3>Initiation Meadows</h3>
+          <p>Enemigos al 50% de stats base. Aprende el triángulo táctico de la manada.</p>
+          <button id="btn-enter-ch0" class="btn btn-primary">Entrar al Hub</button>
+        </article>
+
+        <article class="chapter-card locked" data-chapter="1">
+          <div class="chapter-tag">CHAPTER 1</div>
+          <h3>Whispering Woods</h3>
+          <p class="locked-msg">see you soon...</p>
+          <button class="btn btn-disabled" disabled>Bloqueado</button>
+        </article>
+
+        <article class="chapter-card locked" data-chapter="2">
+          <div class="chapter-tag">CHAPTER 2</div>
+          <h3>Iron Ridge</h3>
+          <p class="locked-msg">see you soon...</p>
+          <button class="btn btn-disabled" disabled>Bloqueado</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- PANTALLA 3: HUB DEL CHAPTER 0 -->
+    <section id="screen-hub" class="screen">
+      <header class="top-bar">
+        <button id="btn-back-chapters" class="btn btn-ghost">← Capítulos</button>
+        <h2>Chapter 0: Initiation Meadows</h2>
+        <div class="currency-pill">Wolfichas: <span id="wallet-hub">0</span> ¢</div>
+      </header>
+
+      <div class="hub-grid">
+        <div class="hub-card" id="hub-open-map">
+          <div class="hub-icon">🗺️</div>
+          <h3>Mapa</h3>
+          <p>Elige una etapa del Chapter 0 y salta al campo de batalla.</p>
+          <button class="btn btn-primary">Abrir Mapa</button>
+        </div>
+
+        <div class="hub-card" id="hub-open-camp">
+          <div class="hub-icon">⛺</div>
+          <h3>Campamento</h3>
+          <p>Configura tu Loadout y sube de nivel a tus Lobitos (Lv.1 – Lv.10).</p>
+          <button class="btn btn-primary">Abrir Campamento</button>
+        </div>
+
+        <div class="hub-card" id="hub-open-shop">
+          <div class="hub-icon">🛒</div>
+          <h3>Tienda</h3>
+          <p>Suministros y mejoras rápidas para la manada.</p>
+          <button class="btn btn-secondary">Abrir Tienda</button>
+        </div>
       </div>
 
-      <div class="menu-controls">
-        <button id="btn-play" type="button">¡EMPECEMOS!</button>
-        <span class="hint">Presiona [ENTER] o [ESPACIO] • [ESC] volver • [R] repetir intro</span>
+      <!-- SUBPANEL: MAPA DE ETAPAS -->
+      <div id="panel-map" class="hub-subpanel active">
+        <h3>Etapas de Initiation Meadows</h3>
+        <div id="stages-list" class="stages-grid"></div>
+      </div>
+
+      <!-- SUBPANEL: CAMPAMENTO (LOADOUT Y NIVELES) -->
+      <div id="panel-camp" class="hub-subpanel">
+        <div class="panel-header">
+          <h3>Campamento • Loadout Activo (Máx. 4)</h3>
+          <span class="hint">Haz clic en una unidad desbloqueada para equiparla o retirarla</span>
+        </div>
+        <div id="camp-units-grid" class="camp-grid"></div>
+      </div>
+
+      <!-- SUBPANEL: TIENDA -->
+      <div id="panel-shop" class="hub-subpanel">
+        <h3>Tienda del Campamento</h3>
+        <div class="shop-grid">
+          <div class="shop-item">
+            <h4>Bolsa de Entrenamiento (+100 ¢)</h4>
+            <p>Refuerzo de Wolfichas de prueba para subir niveles rápido.</p>
+            <button id="btn-free-coins" class="btn btn-primary">Reclamar +100 ¢ (Proto)</button>
+          </div>
+          <div class="shop-item">
+            <h4>Resetear Progreso</h4>
+            <p>Reinicia etapas superadas, niveles y desbloqueos.</p>
+            <button id="btn-reset-save" class="btn btn-danger">Reset Save</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANTALLA 4: BATALLA EN CANVAS -->
+    <section id="screen-battle" class="screen">
+      <header class="battle-hud-top">
+        <button id="btn-retreat" class="btn btn-ghost">🏳️ Retirarse</button>
+        <div class="stage-banner">
+          <span id="battle-stage-title">Stage 1: Hello World</span>
+          <small id="battle-enemy-counter">Enemigos en campo: 0 / 3</small>
+        </div>
+        <div class="battle-wallet">
+          <span>Energía: <strong id="battle-energy">50</strong> / <strong id="battle-max-energy">300</strong> ¢</span>
+          <button id="btn-upgrade-wallet" class="btn btn-wallet">Mejorar Bolsa (¢50)</button>
+        </div>
+      </header>
+
+      <div class="canvas-wrapper">
+        <canvas id="battle-canvas" width="960" height="400"></canvas>
+      </div>
+
+      <footer class="battle-hud-bottom">
+        <div id="deploy-bar" class="deploy-bar"></div>
+        <div class="battle-log" id="battle-log">¡Despliega tus unidades para defender la base aliada!</div>
+      </footer>
+    </section>
+
+    <!-- MODAL DE RESULTADO / DETALLE -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+      <div class="modal-box">
+        <h3 id="modal-title">¡Victoria!</h3>
+        <p id="modal-body">Has completado la etapa.</p>
+        <div id="modal-actions" class="modal-actions">
+          <button id="btn-modal-close" class="btn btn-primary">Continuar</button>
+        </div>
       </div>
     </div>
   </div>
-
-  <!-- Ajusta la extensión (.mp3, .ogg, .wav) según el archivo real en menu-ost/ -->
-  <audio id="menu-ost" src="menu-ost/initiation_meadows_menu.mp3" loop preload="auto"></audio>
 
   <script src="game.js"></script>
 </body>

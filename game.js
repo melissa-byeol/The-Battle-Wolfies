@@ -1,467 +1,1017 @@
-const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
-const gameWrapper = document.getElementById('game-wrapper') || document.body;
-const uiLayer = document.getElementById('ui-layer');
-const btnPlay = document.getElementById('btn-play');
-const menuOst = document.getElementById('menu-ost');
+const STAT_ICONS_DIR = 'stat-icons/';
 
-// Configuración de tiempos de la intro y transición al cielo (en segundos)
-const TIMING = {
-  waitBeforePan: 2.0,    // Espera inicial de 2s sobre la pradera
-  zoomInDuration: 1.2,   // Zoom in ligero
-  zoomOutDuration: 1.8,  // Zoom out panorámico (junto al fade in del OST)
-  ostFadeDuration: 2.2,  // Duración del fade in del audio
-  targetVolume: 0.75,    // Volumen máximo del OST (0.0 a 1.0)
-  skyPanDuration: 0.9    // Duración del movimiento de cámara hacia el cielo
+const DEFAULT_STAT_ICONS = {
+  hp: 'health-icon.png',
+  atk: 'damage-icon.png',
+  armor: 'armor-icon.png',
+  resistance: 'resistance-icon.png',
+  speed: 'speed-icon.png',
+  range: 'range-icon.png',
+  reload: 'reload-icon.png',
+  dcd: 'deploy-cooldown-icon.png',
+  cost: 'cost-icon.png'
 };
 
-const STORAGE_KEY = 'battle_wolfies_last_session';
-
-const MENU_BACKGROUNDS = {
-  initiation_meadows: 'backgrounds/initiation_meadows_menu.png',
-  initiation_woodhouse: 'backgrounds/initiation_woodhouse_menu.png'
+const UNIT_PATHS = {
+  allies: {
+    lobito: 'units/allies/lobito.json',
+    lobito_obrero: 'units/allies/lobito_obrero.json'
+  },
+  enemies: {
+    lobito: 'units/enemies/lobito.json',
+    lobito_obrero: 'units/enemies/lobito_obrero.json',
+    lobito_espadachin: 'units/enemies/lobito_espadachin.json'
+  }
 };
 
-function loadSessionProgress() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      return {
-        chapter: Number.isFinite(parsed.chapter) ? parsed.chapter : 0,
-        stage: Number.isFinite(parsed.stage) ? parsed.stage : 1
-      };
+const FALLBACK_UNITS = {
+  allies: {
+    lobito: {
+      id: 'lobito',
+      name: 'Lobito',
+      faction: 'ALLY',
+      color: '#FDFDFD',
+      stats: { hp: 50, atk: 10, armor: 0, resistance: 0, speed: 4, range: 3, reload: 2.0, dcd: 3.0, cost: 50 },
+      level10: { hp: 250, atk: 45 },
+      icons: { ...DEFAULT_STAT_ICONS },
+      description: 'Explorador ágil de la manada. Rápido, económico e ideal para presionar al Lobito Obrero.'
+    },
+    lobito_obrero: {
+      id: 'lobito_obrero',
+      name: 'Lobito Obrero',
+      faction: 'ALLY',
+      color: '#F59E0B',
+      stats: { hp: 30, atk: 4, armor: 0, resistance: 0, speed: 3, range: 4, reload: 4.0, dcd: 4.0, cost: 100 },
+      level10: { hp: 180, atk: 14 },
+      wallSkill: {
+        wallId: 'pared_concreto',
+        wallName: 'Pared de Concreto',
+        everyAttacks: 3,
+        startCharged: true,
+        hpMultiplier: 3,
+        durationSeconds: 11.0
+      },
+      icons: { ...DEFAULT_STAT_ICONS },
+      description: 'Construye una Pared de Concreto (x3 HP, 11s) cada 3 golpes. Arranca con la carga lista.'
     }
-  } catch (_) {
-    // Si localStorage no está disponible, usamos valores por defecto
+  },
+  enemies: {
+    lobito: {
+      id: 'lobito',
+      name: 'Lobito',
+      faction: 'ENEMY',
+      color: '#E2E8F0',
+      chapter0Multiplier: 0.5,
+      stats: { hp: 50, atk: 10, armor: 0, resistance: 0, speed: 4, range: 3, reload: 2.0, dcd: 3.0, cost: 50 },
+      icons: { ...DEFAULT_STAT_ICONS }
+    },
+    lobito_obrero: {
+      id: 'lobito_obrero',
+      name: 'Lobito Obrero',
+      faction: 'ENEMY',
+      color: '#F59E0B',
+      chapter0Multiplier: 0.5,
+      stats: { hp: 30, atk: 4, armor: 0, resistance: 0, speed: 3, range: 4, reload: 4.0, dcd: 4.0, cost: 100 },
+      wallSkill: {
+        wallId: 'pared_concreto',
+        wallName: 'Pared de Concreto',
+        everyAttacks: 3,
+        startCharged: true,
+        hpMultiplier: 3,
+        durationSeconds: 11.0
+      },
+      icons: { ...DEFAULT_STAT_ICONS }
+    },
+    lobito_espadachin: {
+      id: 'lobito_espadachin',
+      name: 'Lobito Espadachín',
+      faction: 'ENEMY',
+      color: '#DE6294',
+      chapter0Multiplier: 0.5,
+      stats: { hp: 70, atk: 15, armor: 0, resistance: 0, speed: 4, range: 5, reload: 1.0, dcd: 5.0, cost: 150 },
+      icons: { ...DEFAULT_STAT_ICONS }
+    }
   }
-  return { chapter: 0, stage: 1 };
-}
-
-function resolveMenuBackgroundKey(chapter, stage) {
-  if (chapter === 0 && stage === 10) {
-    return 'initiation_woodhouse';
-  }
-  if (chapter === 0 && stage >= 1 && stage <= 9) {
-    return 'initiation_meadows';
-  }
-  return 'initiation_meadows';
-}
-
-const sessionProgress = loadSessionProgress();
-const menuBgImage = new Image();
-menuBgImage.src = MENU_BACKGROUNDS[resolveMenuBackgroundKey(sessionProgress.chapter, sessionProgress.stage)];
-
-function setLastBattleStage(chapter, stage) {
-  sessionProgress.chapter = chapter;
-  sessionProgress.stage = stage;
-
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(sessionProgress));
-  } catch (_) {
-    // Ignorar errores de almacenamiento
-  }
-
-  const nextSrc = MENU_BACKGROUNDS[resolveMenuBackgroundKey(chapter, stage)];
-  if (nextSrc && menuBgImage.getAttribute('src') !== nextSrc) {
-    menuBgImage.src = nextSrc;
-  }
-}
-
-// Estado general: 'INTRO' | 'MENU' | 'SKY_SELECT'
-let state = 'INTRO';
-let introTime = 0;
-let skyAnimTime = 0;
-let skyStartLift = 0;
-let skyTargetLift = 0;
-let skyAnimating = false;
-let globalTime = 0;
-let lastTimestamp = 0;
-
-// Estado del fade in del audio
-let ostStarted = false;
-let ostFading = false;
-let ostFadeElapsed = 0;
-let pendingOstPlay = false;
-
-// Cámara
-const camera = {
-  zoom: 1.28,
-  offsetY: -25,
-  skyLift: 0 // Desplazamiento vertical adicional hacia el cielo (en px)
 };
 
-// Tropas en espera: aliados (borde azul) y enemigos (borde rojo)
-const allies = [
-  { x: 110, y: 415, r: 22, color: '#f5f6fa', phase: 0.0, speed: 4.5 },
-  { x: 165, y: 422, r: 18, color: '#dcdde1', phase: 1.2, speed: 5.0 },
-  { x: 215, y: 410, r: 28, color: '#7f8fa6', phase: 2.4, speed: 3.2 },
-  { x: 75,  y: 430, r: 20, color: '#fbc531', phase: 0.7, speed: 4.8 },
-  { x: 265, y: 425, r: 16, color: '#00a8ff', phase: 3.1, speed: 5.5 },
-  { x: 140, y: 438, r: 24, color: '#9c88ff', phase: 1.9, speed: 3.8 }
-];
-
-const enemies = [
-  { x: 850, y: 415, r: 22, color: '#f5f6fa', phase: 0.5, speed: 4.5 },
-  { x: 795, y: 422, r: 18, color: '#dcdde1', phase: 1.7, speed: 5.0 },
-  { x: 740, y: 405, r: 34, color: '#718093', phase: 2.9, speed: 2.8 },
-  { x: 885, y: 430, r: 20, color: '#e84118', phase: 1.1, speed: 4.8 },
-  { x: 690, y: 426, r: 16, color: '#4cd137', phase: 3.5, speed: 5.4 },
-  { x: 820, y: 438, r: 23, color: '#8c7ae6', phase: 2.2, speed: 4.0 }
-];
-
-// Overlay para elegir Chapters / Subchapters dentro del marco del juego
-const skyOverlay = document.createElement('div');
-skyOverlay.id = 'sky-mode-overlay';
-skyOverlay.style.cssText = `
-  position: absolute;
-  inset: 0;
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  z-index: 20;
-  opacity: 0;
-  transition: opacity 0.35s ease;
-  pointer-events: none;
-  font-family: system-ui, -apple-system, sans-serif;
-`;
-skyOverlay.innerHTML = `
-  <h2 style="color:#fff;font-size:clamp(1.5rem,3.5vw,2.3rem);text-shadow:0 3px 12px rgba(10,30,60,0.6);margin:0;">
-    Selecciona tu camino
-  </h2>
-  <div style="display:flex;flex-wrap:wrap;gap:14px;justify-content:center;padding:0 16px;">
-    <button id="sky-btn-chapters" type="button" style="
-      padding:16px 28px;border-radius:14px;border:2px solid rgba(255,255,255,0.8);
-      background:rgba(15,35,68,0.82);color:#fff;font-size:1.15rem;font-weight:800;cursor:pointer;
-      box-shadow:0 8px 20px rgba(0,0,0,0.3);
-    ">Chapters</button>
-    <button id="sky-btn-subchapters" type="button" style="
-      padding:16px 28px;border-radius:14px;border:2px solid rgba(255,255,255,0.45);
-      background:rgba(15,35,68,0.62);color:#fff;font-size:1.15rem;font-weight:800;cursor:pointer;
-      box-shadow:0 8px 20px rgba(0,0,0,0.25);
-    ">Subchapters</button>
-  </div>
-  <div id="sky-subchapter-msg" style="
-    display:none;padding:10px 18px;border-radius:10px;
-    background:rgba(15,23,42,0.9);border:1px solid #7dd3fc;color:#e0f2fe;
-    font-weight:600;font-size:0.95rem;text-align:center;max-width:90%;
-  ">Primero probemos que tal sale esto (ya vendrá pronto :3)</div>
-  <button id="sky-btn-back" type="button" style="
-    padding:8px 18px;border-radius:10px;border:1px solid rgba(255,255,255,0.6);
-    background:rgba(15,23,42,0.65);color:#fff;font-weight:600;cursor:pointer;
-  ">Volver</button>
-`;
-gameWrapper.appendChild(skyOverlay);
-
-const btnChapters = document.getElementById('sky-btn-chapters');
-const btnSubchapters = document.getElementById('sky-btn-subchapters');
-const btnSkyBack = document.getElementById('sky-btn-back');
-const subchapterMsg = document.getElementById('sky-subchapter-msg');
-let subchapterMsgTimer = null;
-let overlayHideTimeout = null;
-
-function setSkyOverlayVisible(visible) {
-  clearTimeout(overlayHideTimeout);
-
-  if (visible) {
-    skyOverlay.style.display = 'flex';
-    requestAnimationFrame(() => {
-      skyOverlay.style.opacity = '1';
-      skyOverlay.style.pointerEvents = 'auto';
-    });
-  } else {
-    skyOverlay.style.opacity = '0';
-    skyOverlay.style.pointerEvents = 'none';
-    subchapterMsg.style.display = 'none';
-    overlayHideTimeout = setTimeout(() => {
-      if (state !== 'SKY_SELECT') {
-        skyOverlay.style.display = 'none';
+const CHAPTER_0_STAGES = [
+  {
+    chapter: 0,
+    stage: 1,
+    name: 'Hello World',
+    description: 'Tu primera escaramuza en Initiation Meadows. Límite de 3 enemigos.',
+    rewardCoins: 60,
+    enemyBase: { hp: 250, maxHp: 250 },
+    allyBase: { hp: 250, maxHp: 250 },
+    fieldLimits: {
+      maxEnemiesInField: 3,
+      perUnitLimit: {}
+    },
+    spawns: {
+      mode: 'loop',
+      interval: 5.0,
+      unitId: 'lobito'
+    }
+  },
+  {
+    chapter: 0,
+    stage: 2,
+    name: 'Concrete Paws',
+    description: '5 Lobitos + 1 Lobito Obrero + su Pared de Concreto ocupan exactamente los 7 cupos.',
+    rewardCoins: 100,
+    unlockReward: 'lobito_obrero',
+    enemyBase: { hp: 350, maxHp: 350 },
+    allyBase: { hp: 300, maxHp: 300 },
+    fieldLimits: {
+      maxEnemiesInField: 7,
+      perUnitLimit: {
+        lobito: 5,
+        lobito_obrero: 1
       }
-    }, 350);
-  }
-}
-
-function easeInOutCubic(t) {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-}
-
-function triggerMenuOstFadeIn() {
-  if (!menuOst || ostStarted || ostFading) return;
-
-  menuOst.volume = 0;
-  ostFadeElapsed = 0;
-
-  const playPromise = menuOst.play();
-
-  if (playPromise && typeof playPromise.then === 'function') {
-    playPromise
-      .then(() => {
-        menuOst.volume = 0;
-        ostFadeElapsed = 0;
-        ostStarted = true;
-        ostFading = true;
-        pendingOstPlay = false;
-      })
-      .catch(() => {
-        pendingOstPlay = true;
-      });
-  } else {
-    menuOst.volume = 0;
-    ostStarted = true;
-    ostFading = true;
-  }
-}
-
-function updateOstFade(dt) {
-  if (!menuOst || !ostFading) return;
-
-  const safeDt = Math.min(dt, 0.1);
-  ostFadeElapsed += safeDt;
-
-  const progress = Math.min(ostFadeElapsed / TIMING.ostFadeDuration, 1);
-  menuOst.volume = Math.max(0, Math.min(TIMING.targetVolume, progress * TIMING.targetVolume));
-
-  if (progress >= 1) {
-    menuOst.volume = TIMING.targetVolume;
-    ostFading = false;
-  }
-}
-
-function startSkyPanTo(targetLift) {
-  skyStartLift = camera.skyLift;
-  skyTargetLift = targetLift;
-  skyAnimTime = 0;
-  skyAnimating = true;
-}
-
-function openSkyTransition() {
-  if (state !== 'MENU') return;
-  if (btnPlay) btnPlay.blur();
-  state = 'SKY_SELECT';
-  startSkyPanTo(-canvas.height * 0.65);
-  if (uiLayer) uiLayer.classList.remove('visible');
-  setSkyOverlayVisible(true);
-}
-
-function closeSkyTransition() {
-  if (state !== 'SKY_SELECT') return;
-  state = 'MENU';
-  startSkyPanTo(0);
-  if (uiLayer) uiLayer.classList.add('visible');
-  setSkyOverlayVisible(false);
-}
-
-function resetIntro() {
-  state = 'INTRO';
-  introTime = 0;
-  skyAnimTime = 0;
-  skyStartLift = 0;
-  skyTargetLift = 0;
-  skyAnimating = false;
-  camera.zoom = 1.28;
-  camera.offsetY = -25;
-  camera.skyLift = 0;
-  if (uiLayer) uiLayer.classList.remove('visible');
-  setSkyOverlayVisible(false);
-
-  if (menuOst) {
-    menuOst.pause();
-    menuOst.currentTime = 0;
-    menuOst.volume = 0;
-  }
-  ostStarted = false;
-  ostFading = false;
-  ostFadeElapsed = 0;
-  pendingOstPlay = false;
-}
-
-function update(dt) {
-  globalTime += dt;
-
-  if (state === 'INTRO') {
-    introTime += dt;
-
-    const t1End = TIMING.waitBeforePan;
-    const t2End = t1End + TIMING.zoomInDuration;
-    const t3End = t2End + TIMING.zoomOutDuration;
-
-    if (introTime <= t1End) {
-      camera.zoom = 1.28;
-      camera.offsetY = -25;
-    } else if (introTime <= t2End) {
-      const p = easeInOutCubic((introTime - t1End) / TIMING.zoomInDuration);
-      camera.zoom = 1.28 + (1.46 - 1.28) * p;
-      camera.offsetY = -25 + (-40 - -25) * p;
-    } else if (introTime <= t3End) {
-      triggerMenuOstFadeIn();
-
-      const p = easeInOutCubic((introTime - t2End) / TIMING.zoomOutDuration);
-      camera.zoom = 1.46 + (1.0 - 1.46) * p;
-      camera.offsetY = -40 + (0 - -40) * p;
-    } else {
-      triggerMenuOstFadeIn();
-      camera.zoom = 1.0;
-      camera.offsetY = 0;
-      state = 'MENU';
-      if (uiLayer) uiLayer.classList.add('visible');
+    },
+    spawns: {
+      mode: 'pattern',
+      loop: true,
+      cycleDuration: 12.0,
+      events: [
+        { at: 4.0, unitId: 'lobito', count: 1 },
+        { at: 8.0, unitId: 'lobito', count: 1 },
+        { at: 12.0, unitId: 'lobito_obrero', count: 1 }
+      ]
+    }
+  },
+  {
+    chapter: 0,
+    stage: 3,
+    name: 'Sharp Claws',
+    description: 'Cuidado con el Lobito Espadachín (rango 5, recarga 1s). ¡Ponle un Obrero delante!',
+    rewardCoins: 150,
+    enemyBase: { hp: 450, maxHp: 450 },
+    allyBase: { hp: 350, maxHp: 350 },
+    fieldLimits: {
+      maxEnemiesInField: 6,
+      perUnitLimit: {
+        lobito_espadachin: 1
+      }
+    },
+    spawns: {
+      mode: 'pattern',
+      loop: true,
+      cycleDuration: 12.0,
+      events: [
+        { at: 4.0, unitId: 'lobito', count: 1 },
+        { at: 8.0, unitId: 'lobito', count: 1 },
+        { at: 12.0, unitId: 'lobito_espadachin', count: 1 }
+      ]
     }
   }
+];
 
-  if (skyAnimating) {
-    skyAnimTime = Math.min(skyAnimTime + dt, TIMING.skyPanDuration);
-    const p = easeInOutCubic(skyAnimTime / TIMING.skyPanDuration);
-    camera.skyLift = skyStartLift + (skyTargetLift - skyStartLift) * p;
-    if (p >= 1) {
-      camera.skyLift = skyTargetLift;
-      skyAnimating = false;
+const SAVE_KEY = 'battle_wolfies_save_v1';
+
+const defaultSave = () => ({
+  wolfichas: 80,
+  unlockedAllies: ['lobito'],
+  loadout: ['lobito'],
+  unitLevels: {
+    lobito: 1,
+    lobito_obrero: 1
+  },
+  clearedStages: []
+});
+
+let saveData = loadSave();
+let unitDB = { allies: {}, enemies: {} };
+let menuAudio = null;
+let audioEnabled = false;
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return defaultSave();
+    const parsed = JSON.parse(raw);
+    return {
+      ...defaultSave(),
+      ...parsed,
+      unlockedAllies: Array.from(new Set(['lobito', ...(parsed.unlockedAllies || [])])),
+      unitLevels: { lobito: 1, lobito_obrero: 1, ...(parsed.unitLevels || {}) }
+    };
+  } catch (_) {
+    return defaultSave();
+  }
+}
+
+function persistSave() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+  } catch (_) {}
+  updateCurrencyUI();
+}
+
+function updateCurrencyUI() {
+  document.getElementById('wallet-chapters').textContent = saveData.wolfichas;
+  document.getElementById('wallet-hub').textContent = saveData.wolfichas;
+}
+
+function getStatIconSrc(unit, statKey) {
+  const fileName = unit?.icons?.[statKey] || DEFAULT_STAT_ICONS[statKey];
+  if (!fileName) return '';
+  return fileName.startsWith('stat-icons/') || fileName.startsWith('/')
+    ? fileName
+    : `${STAT_ICONS_DIR}${fileName}`;
+}
+
+function renderStatRow(unit, statKey, label, value) {
+  const src = getStatIconSrc(unit, statKey);
+  return `
+    <span class="stat-item">
+      <img
+        src="${src}"
+        alt="${label}"
+        class="stat-icon-img"
+        onerror="this.style.display='none'"
+      />
+      ${label}: <strong>${value}</strong>
+    </span>
+  `;
+}
+
+function getAllyStatsAtLevel(unitId, level) {
+  const baseUnit = unitDB.allies[unitId];
+  const lv = Math.max(1, Math.min(10, level));
+  const t = (lv - 1) / 9;
+  const lv10Hp = baseUnit.level10?.hp ?? baseUnit.stats.hp * 4;
+  const lv10Atk = baseUnit.level10?.atk ?? baseUnit.stats.atk * 3.5;
+
+  return {
+    ...baseUnit.stats,
+    hp: Math.round(baseUnit.stats.hp + (lv10Hp - baseUnit.stats.hp) * t),
+    atk: Math.round(baseUnit.stats.atk + (lv10Atk - baseUnit.stats.atk) * t)
+  };
+}
+
+function getUpgradeCost(currentLevel) {
+  return 30 + currentLevel * 20;
+}
+
+async function loadAllUnits() {
+  const statusEl = document.getElementById('load-status');
+  try {
+    for (const [faction, entries] of Object.entries(UNIT_PATHS)) {
+      for (const [id, path] of Object.entries(entries)) {
+        const res = await fetch(path);
+        if (!res.ok) throw new Error(`HTTP ${res.status} en ${path}`);
+        unitDB[faction][id] = await res.json();
+      }
     }
-  }
-
-  updateOstFade(dt);
-}
-
-function drawMeadowBackground() {
-  const bgKey = resolveMenuBackgroundKey(sessionProgress.chapter, sessionProgress.stage);
-  const hasImage = menuBgImage.complete && menuBgImage.naturalWidth > 0;
-
-  // Extensión superior del cielo para cuando la cámara sube al elegir Chapters / Subchapters
-  const skyGrad = ctx.createLinearGradient(0, -canvas.height * 1.5, 0, canvas.height);
-  skyGrad.addColorStop(0, '#1b4f8c');
-  skyGrad.addColorStop(0.45, '#5bb2eb');
-  skyGrad.addColorStop(0.75, '#a3e4ff');
-  skyGrad.addColorStop(1, '#dff9fb');
-  ctx.fillStyle = skyGrad;
-  ctx.fillRect(-400, -canvas.height * 1.5 - 250, canvas.width + 800, canvas.height * 2.5 + 500);
-
-  if (hasImage && (bgKey === 'initiation_meadows' || bgKey === 'initiation_woodhouse')) {
-    ctx.drawImage(menuBgImage, -150, -150, canvas.width + 300, canvas.height + 300);
-
-    // Suaviza el borde superior de la imagen hacia el cielo al levantar la cámara
-    const fadeGrad = ctx.createLinearGradient(0, -150, 0, 90);
-    fadeGrad.addColorStop(0, '#1b4f8c');
-    fadeGrad.addColorStop(0.55, 'rgba(91, 178, 235, 0.65)');
-    fadeGrad.addColorStop(1, 'rgba(91, 178, 235, 0)');
-    ctx.fillStyle = fadeGrad;
-    ctx.fillRect(-200, -canvas.height * 1.2, canvas.width + 400, canvas.height * 1.2 + 90);
-    return;
-  }
-
-  ctx.fillStyle = '#26de81';
-  ctx.fillRect(-150, 415, canvas.width + 300, 180);
-}
-
-function drawUnitCircle(unit, borderColor) {
-  const bounce = Math.abs(Math.sin(globalTime * unit.speed + unit.phase)) * 6;
-  const drawY = unit.y - bounce;
-
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
-  ctx.beginPath();
-  ctx.ellipse(unit.x, unit.y + unit.r - 2, unit.r * 0.85, 5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = unit.color;
-  ctx.beginPath();
-  ctx.arc(unit.x, drawY, unit.r, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.lineWidth = 4.5;
-  ctx.strokeStyle = borderColor;
-  ctx.stroke();
-}
-
-function draw() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  ctx.save();
-  ctx.translate(canvas.width / 2, canvas.height / 2);
-  ctx.scale(camera.zoom, camera.zoom);
-  ctx.translate(-canvas.width / 2, -canvas.height / 2 + camera.offsetY + camera.skyLift);
-
-  drawMeadowBackground();
-
-  [...allies].sort((a, b) => a.y - b.y).forEach((u) => drawUnitCircle(u, '#1e90ff'));
-  [...enemies].sort((a, b) => a.y - b.y).forEach((u) => drawUnitCircle(u, '#ff4757'));
-
-  ctx.restore();
-}
-
-function loop(timestamp) {
-  if (!lastTimestamp) lastTimestamp = timestamp;
-  const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
-  lastTimestamp = timestamp;
-
-  update(dt);
-  draw();
-
-  requestAnimationFrame(loop);
-}
-
-function unlockPendingAudio() {
-  if (pendingOstPlay) {
-    triggerMenuOstFadeIn();
+    statusEl.textContent = 'Unidades JSON cargadas correctamente.';
+  } catch (err) {
+    console.warn('Usando datos embebidos (abre con servidor local para fetch JSON):', err);
+    unitDB = JSON.parse(JSON.stringify(FALLBACK_UNITS));
+    statusEl.textContent = 'Listo (modo local sin servidor).';
   }
 }
 
-function startGame() {
-  if (state !== 'MENU') return;
-  openSkyTransition();
+function showScreen(screenId) {
+  document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
 }
 
-if (btnPlay) {
-  btnPlay.addEventListener('click', () => {
-    unlockPendingAudio();
-    startGame();
+function showHubSubpanel(panelId) {
+  document.querySelectorAll('.hub-subpanel').forEach((p) => p.classList.remove('active'));
+  document.getElementById(panelId).classList.add('active');
+  if (panelId === 'panel-map') renderStagesList();
+  if (panelId === 'panel-camp') renderCampUnits();
+}
+
+function showModal(title, body, onClose = null) {
+  const overlay = document.getElementById('modal-overlay');
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').textContent = body;
+  overlay.classList.remove('hidden');
+
+  const btn = document.getElementById('btn-modal-close');
+  btn.onclick = () => {
+    overlay.classList.add('hidden');
+    if (onClose) onClose();
+  };
+}
+
+function renderStagesList() {
+  const container = document.getElementById('stages-list');
+  container.innerHTML = '';
+
+  CHAPTER_0_STAGES.forEach((st) => {
+    const isCleared = saveData.clearedStages.includes(`0-${st.stage}`);
+    const isUnlocked = st.stage === 1 || saveData.clearedStages.includes(`0-${st.stage - 1}`);
+
+    const card = document.createElement('div');
+    card.className = 'stage-card';
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Stage ${st.stage}: ${st.name}</strong>
+        <span>${isCleared ? '✅ Superada' : isUnlocked ? '⚔️ Disponible' : '🔒 Bloqueada'}</span>
+      </div>
+      <p style="font-size:0.86rem;color:#94a3b8;">${st.description}</p>
+      <div style="font-size:0.82rem;color:#cbd5e1;">
+        Max Enemies: <strong>${st.fieldLimits.maxEnemiesInField}</strong> • Recompensa: <strong>+${st.rewardCoins} ¢</strong>
+        ${st.unlockReward ? ' + <strong>Lobito Obrero (Aliado)</strong>' : ''}
+      </div>
+    `;
+
+    const btn = document.createElement('button');
+    btn.className = isUnlocked ? 'btn btn-primary' : 'btn btn-disabled';
+    btn.textContent = isUnlocked ? 'Jugar Etapa' : 'Completa la anterior';
+    btn.disabled = !isUnlocked;
+    btn.onclick = () => startBattle(st);
+
+    card.appendChild(btn);
+    container.appendChild(card);
   });
 }
 
-btnChapters.addEventListener('click', () => {
-  unlockPendingAudio();
-  alert(`Chapters · Capítulo ${sessionProgress.chapter} - Etapa ${sessionProgress.stage}`);
-});
+function renderCampUnits() {
+  const grid = document.getElementById('camp-units-grid');
+  grid.innerHTML = '';
 
-btnSubchapters.addEventListener('click', () => {
-  unlockPendingAudio();
-  subchapterMsg.textContent = 'Primero probemos que tal sale esto (ya vendrá pronto :3)';
-  subchapterMsg.style.display = 'block';
-  clearTimeout(subchapterMsgTimer);
-  subchapterMsgTimer = setTimeout(() => {
-    subchapterMsg.style.display = 'none';
-  }, 3200);
-});
+  Object.values(unitDB.allies).forEach((unit) => {
+    const isUnlocked = saveData.unlockedAllies.includes(unit.id);
+    const isEquipped = saveData.loadout.includes(unit.id);
+    const level = saveData.unitLevels[unit.id] || 1;
+    const stats = getAllyStatsAtLevel(unit.id, level);
+    const upgCost = getUpgradeCost(level);
 
-btnSkyBack.addEventListener('click', () => {
-  unlockPendingAudio();
-  closeSkyTransition();
-});
+    const card = document.createElement('div');
+    card.className = `camp-unit-card ${isEquipped ? 'equipped' : ''} ${!isUnlocked ? 'locked-unit' : ''}`;
 
-window.addEventListener('pointerdown', unlockPendingAudio, { passive: true });
+    card.innerHTML = `
+      <div class="unit-header-row">
+        <span class="unit-swatch" style="background:${unit.color}"></span>
+        <div>
+          <strong>${unit.name}</strong> <small>(Lv.${level}/10)</small>
+          <div style="font-size:0.78rem;color:#94a3b8;">
+            ${!isUnlocked ? '🔒 Se desbloquea al vencer Stage 2' : isEquipped ? '✅ En Loadout' : 'Disponible'}
+          </div>
+        </div>
+      </div>
+      <p style="font-size:0.83rem;color:#cbd5e1;">${unit.description}</p>
+      <div class="stats-mini">
+        ${renderStatRow(unit, 'hp', 'HP', stats.hp)}
+        ${renderStatRow(unit, 'atk', 'ATK', stats.atk)}
+        ${renderStatRow(unit, 'speed', 'Speed', stats.speed)}
+        ${renderStatRow(unit, 'range', 'Rango', stats.range)}
+        ${renderStatRow(unit, 'reload', 'Reload', `${stats.reload}s`)}
+        ${renderStatRow(unit, 'dcd', 'DCD', `${stats.dcd}s`)}
+        ${renderStatRow(unit, 'cost', 'Coste', `${stats.cost} ¢`)}
+        ${renderStatRow(unit, 'armor', 'Armor', stats.armor)}
+      </div>
+    `;
 
-window.addEventListener('keydown', (e) => {
-  unlockPendingAudio();
+    if (isUnlocked) {
+      const actions = document.createElement('div');
+      actions.className = 'unit-actions-row';
 
-  const panStartTime = TIMING.waitBeforePan + TIMING.zoomInDuration;
-  const fullIntroTime = panStartTime + TIMING.zoomOutDuration;
+      const equipBtn = document.createElement('button');
+      equipBtn.className = isEquipped ? 'btn btn-secondary' : 'btn btn-primary';
+      equipBtn.textContent = isEquipped ? 'Quitar' : 'Equipar';
+      equipBtn.onclick = () => {
+        if (isEquipped) {
+          if (saveData.loadout.length <= 1) {
+            showModal('Loadout mínimo', 'Debes llevar al menos 1 unidad a la batalla.');
+            return;
+          }
+          saveData.loadout = saveData.loadout.filter((id) => id !== unit.id);
+        } else {
+          if (saveData.loadout.length >= 4) {
+            showModal('Loadout lleno', 'El máximo es de 4 unidades por batalla.');
+            return;
+          }
+          saveData.loadout.push(unit.id);
+        }
+        persistSave();
+        renderCampUnits();
+      };
 
-  if (e.code === 'Enter' || e.code === 'Space') {
-    if (state === 'INTRO') {
-      e.preventDefault();
-      introTime = fullIntroTime;
-    } else if (state === 'MENU') {
-      e.preventDefault();
-      startGame();
+      const lvlBtn = document.createElement('button');
+      lvlBtn.className = 'btn btn-wallet';
+      if (level >= 10) {
+        lvlBtn.textContent = 'MAX Lv.10';
+        lvlBtn.disabled = true;
+      } else {
+        lvlBtn.textContent = `Subir Lv.${level + 1} (${upgCost} ¢)`;
+        lvlBtn.disabled = saveData.wolfichas < upgCost;
+        lvlBtn.onclick = () => {
+          if (saveData.wolfichas >= upgCost && level < 10) {
+            saveData.wolfichas -= upgCost;
+            saveData.unitLevels[unit.id] = level + 1;
+            persistSave();
+            renderCampUnits();
+          }
+        };
+      }
+
+      actions.appendChild(equipBtn);
+      actions.appendChild(lvlBtn);
+      card.appendChild(actions);
     }
-  } else if (e.code === 'Escape' && state === 'SKY_SELECT') {
-    e.preventDefault();
-    closeSkyTransition();
-  } else if (e.code === 'KeyR') {
-    e.preventDefault();
-    resetIntro();
+
+    grid.appendChild(card);
+  });
+}
+
+// =========================================================
+// MOTOR DE SIMULACIÓN DE BATALLA EN CANVAS
+// =========================================================
+const canvas = document.getElementById('battle-canvas');
+const ctx = canvas.getContext('2d');
+
+const LANE_Y = 275;
+const ALLY_BASE_X = 85;
+const ENEMY_BASE_X = 875;
+const RANGE_TO_PX = 24;
+const SPEED_TO_PX = 14;
+
+let battle = null;
+let animFrameId = null;
+
+function setBattleLog(msg) {
+  document.getElementById('battle-log').textContent = msg;
+}
+
+function startBattle(stageConfig) {
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+
+  const cooldowns = {};
+  saveData.loadout.forEach((id) => {
+    cooldowns[id] = 0;
+  });
+
+  battle = {
+    active: true,
+    stage: stageConfig,
+    elapsed: 0,
+    cycleTimer: 0,
+    triggeredInCycle: new Set(),
+    loopTimer: 0,
+    lastFrameTime: performance.now(),
+    energy: 60,
+    maxEnergy: 300,
+    energyRate: 14,
+    walletLevel: 1,
+    walletUpgradeCost: 50,
+    allyBase: { ...stageConfig.allyBase },
+    enemyBase: { ...stageConfig.enemyBase },
+    allies: [],
+    enemies: [],
+    cooldowns,
+    floatingTexts: []
+  };
+
+  document.getElementById('battle-stage-title').textContent =
+    `Chapter 0 • Stage ${stageConfig.stage}: ${stageConfig.name}`;
+  buildDeployBar();
+  showScreen('screen-battle');
+  setBattleLog(`¡Comienza ${stageConfig.name}!`);
+
+  animFrameId = requestAnimationFrame(battleLoop);
+}
+
+function buildDeployBar() {
+  const bar = document.getElementById('deploy-bar');
+  bar.innerHTML = '';
+
+  saveData.loadout.forEach((unitId) => {
+    const unit = unitDB.allies[unitId];
+    const lv = saveData.unitLevels[unitId] || 1;
+    const stats = getAllyStatsAtLevel(unitId, lv);
+
+    const btn = document.createElement('button');
+    btn.className = 'deploy-btn';
+    btn.id = `deploy-btn-${unitId}`;
+    btn.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="unit-swatch" style="background:${unit.color};width:14px;height:14px;"></span>
+        <strong>${unit.name}</strong>
+      </div>
+      <div style="font-size:0.82rem;color:#cbd5e1;margin-top:4px;">
+        Lv.${lv} • <strong>${stats.cost} ¢</strong> • DCD ${stats.dcd}s
+      </div>
+      <div class="cooldown-bar" id="cd-bar-${unitId}"></div>
+    `;
+    btn.onclick = () => deployAlly(unitId);
+    bar.appendChild(btn);
+  });
+}
+
+function deployAlly(unitId) {
+  if (!battle || !battle.active) return;
+  const baseDef = unitDB.allies[unitId];
+  const lv = saveData.unitLevels[unitId] || 1;
+  const stats = getAllyStatsAtLevel(unitId, lv);
+
+  if (battle.cooldowns[unitId] > 0) return;
+  if (battle.energy < stats.cost) return;
+
+  battle.energy -= stats.cost;
+  battle.cooldowns[unitId] = stats.dcd;
+
+  const instance = createUnitInstance(baseDef, stats, 'ALLY', ALLY_BASE_X + 35);
+  battle.allies.push(instance);
+}
+
+function spawnEnemy(unitId) {
+  if (!battle || !battle.active) return false;
+  const limits = battle.stage.fieldLimits;
+
+  if (battle.enemies.length >= limits.maxEnemiesInField) {
+    return false;
   }
+
+  const typeLimit = limits.perUnitLimit?.[unitId];
+  if (typeof typeLimit === 'number') {
+    const currentOfType = battle.enemies.filter((e) => e.id === unitId && e.hp > 0).length;
+    if (currentOfType >= typeLimit) {
+      return false;
+    }
+  }
+
+  const baseDef = unitDB.enemies[unitId];
+  if (!baseDef) return false;
+
+  const mult = battle.stage.chapter === 0 ? (baseDef.chapter0Multiplier ?? 0.5) : 1.0;
+  const scaledStats = {
+    ...baseDef.stats,
+    hp: Math.round(baseDef.stats.hp * mult * 10) / 10,
+    atk: Math.round(baseDef.stats.atk * mult * 10) / 10
+  };
+
+  const instance = createUnitInstance(baseDef, scaledStats, 'ENEMY', ENEMY_BASE_X - 35);
+  battle.enemies.push(instance);
+  return true;
+}
+
+function createUnitInstance(def, stats, faction, startX) {
+  const wallSkill = def.wallSkill || null;
+  const initialCharge = wallSkill && wallSkill.startCharged ? wallSkill.everyAttacks - 1 : 0;
+
+  return {
+    instanceId: `${def.id}_${Math.random().toString(36).slice(2, 9)}`,
+    ownerInstanceId: null,
+    id: def.id,
+    name: def.name,
+    faction,
+    color: def.color,
+    isStructure: false,
+    x: startX,
+    y: LANE_Y,
+    hp: stats.hp,
+    maxHp: stats.hp,
+    atk: stats.atk,
+    armor: stats.armor || 0,
+    resistance: stats.resistance || 0,
+    speed: stats.speed,
+    range: stats.range,
+    reload: stats.reload,
+    attackTimer: 0.25,
+    wallSkill,
+    attackCountSinceWall: initialCharge,
+    ttl: null
+  };
+}
+
+function addFloatingText(x, y, text, color = '#fff') {
+  battle.floatingTexts.push({ x, y, text, color, life: 0.9 });
+}
+
+function handleSpawns(dt) {
+  const sp = battle.stage.spawns;
+
+  if (sp.mode === 'loop') {
+    battle.loopTimer += dt;
+    if (battle.loopTimer >= sp.interval) {
+      battle.loopTimer -= sp.interval;
+      spawnEnemy(sp.unitId);
+    }
+    return;
+  }
+
+  if (sp.mode === 'pattern') {
+    battle.cycleTimer += dt;
+    sp.events.forEach((ev, idx) => {
+      if (!battle.triggeredInCycle.has(idx) && battle.cycleTimer >= ev.at) {
+        battle.triggeredInCycle.add(idx);
+        for (let i = 0; i < (ev.count || 1); i++) {
+          spawnEnemy(ev.unitId);
+        }
+      }
+    });
+
+    if (sp.loop && battle.cycleTimer >= sp.cycleDuration) {
+      battle.cycleTimer -= sp.cycleDuration;
+      battle.triggeredInCycle.clear();
+    }
+  }
+}
+
+function tryConstructWall(builder) {
+  if (!builder.wallSkill) return;
+
+  const isEnemy = builder.faction === 'ENEMY';
+  const sameSideList = isEnemy ? battle.enemies : battle.allies;
+
+  const hasActiveWall = sameSideList.some(
+    (u) => u.isStructure && u.ownerInstanceId === builder.instanceId && u.hp > 0
+  );
+  if (hasActiveWall) return;
+
+  if (isEnemy && battle.enemies.length >= battle.stage.fieldLimits.maxEnemiesInField) {
+    return;
+  }
+
+  const wallHp = Math.round(builder.maxHp * builder.wallSkill.hpMultiplier * 10) / 10;
+  const dir = isEnemy ? -1 : 1;
+
+  sameSideList.push({
+    instanceId: `wall_${Math.random().toString(36).slice(2, 9)}`,
+    ownerInstanceId: builder.instanceId,
+    id: builder.wallSkill.wallId,
+    name: builder.wallSkill.wallName,
+    faction: builder.faction,
+    color: '#94A3B8',
+    isStructure: true,
+    x: builder.x + dir * 22,
+    y: LANE_Y,
+    hp: wallHp,
+    maxHp: wallHp,
+    atk: 0,
+    armor: 0,
+    resistance: 0,
+    speed: 0,
+    range: 0,
+    reload: 999,
+    attackTimer: 999,
+    wallSkill: null,
+    attackCountSinceWall: 0,
+    ttl: builder.wallSkill.durationSeconds
+  });
+
+  addFloatingText(builder.x + dir * 22, LANE_Y - 46, `🧱 Pared (${wallHp} HP)`, '#F59E0B');
+  setBattleLog(`${builder.name} (${builder.faction === 'ALLY' ? 'Aliado' : 'Enemigo'}) levantó una Pared de Concreto por 11s!`);
+}
+
+function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, isAlly, dt) {
+  const dir = isAlly ? 1 : -1;
+
+  for (const unit of units) {
+    if (unit.hp <= 0) continue;
+
+    if (typeof unit.ttl === 'number') {
+      unit.ttl -= dt;
+      if (unit.ttl <= 0) {
+        unit.hp = 0;
+        addFloatingText(unit.x, unit.y - 32, '💥 Pared expirada', '#94a3b8');
+        continue;
+      }
+    }
+
+    if (unit.isStructure) continue;
+
+    const rangePx = unit.range * RANGE_TO_PX;
+
+    let target = null;
+    let closestDist = Infinity;
+
+    for (const foe of opposingUnits) {
+      if (foe.hp <= 0) continue;
+      const dist = isAlly ? foe.x - unit.x : unit.x - foe.x;
+      if (dist >= -12 && dist <= rangePx && dist < closestDist) {
+        closestDist = dist;
+        target = foe;
+      }
+    }
+
+    const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
+    const canHitBase = !target && distToBase <= rangePx;
+
+    if (target || canHitBase) {
+      unit.attackTimer -= dt;
+      if (unit.attackTimer <= 0) {
+        unit.attackTimer = unit.reload;
+
+        const rawDmg = unit.atk;
+        if (target) {
+          const finalDmg = Math.max(1, rawDmg - (target.armor || 0));
+          target.hp = Math.round((target.hp - finalDmg) * 10) / 10;
+          addFloatingText(target.x, target.y - 30, `-${finalDmg}`, isAlly ? '#38bdf8' : '#f87171');
+        } else {
+          opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - rawDmg) * 10) / 10);
+          addFloatingText(opposingBaseX, LANE_Y - 75, `-${rawDmg}`, '#fbbf24');
+        }
+
+        if (unit.wallSkill) {
+          unit.attackCountSinceWall += 1;
+          if (unit.attackCountSinceWall >= unit.wallSkill.everyAttacks) {
+            unit.attackCountSinceWall = 0;
+            tryConstructWall(unit);
+          }
+        }
+      }
+    } else {
+      unit.x += dir * unit.speed * SPEED_TO_PX * dt;
+    }
+  }
+}
+
+function updateBattleHUD() {
+  document.getElementById('battle-energy').textContent = Math.floor(battle.energy);
+  document.getElementById('battle-max-energy').textContent = battle.maxEnergy;
+  document.getElementById('battle-enemy-counter').textContent =
+    `Enemigos en campo: ${battle.enemies.length} / ${battle.stage.fieldLimits.maxEnemiesInField}`;
+
+  const upgBtn = document.getElementById('btn-upgrade-wallet');
+  if (battle.walletLevel >= 5) {
+    upgBtn.textContent = 'Bolsa MAX';
+    upgBtn.disabled = true;
+  } else {
+    upgBtn.textContent = `Mejorar Bolsa (${battle.walletUpgradeCost} ¢)`;
+    upgBtn.disabled = battle.energy < battle.walletUpgradeCost;
+  }
+
+  saveData.loadout.forEach((unitId) => {
+    const btn = document.getElementById(`deploy-btn-${unitId}`);
+    const bar = document.getElementById(`cd-bar-${unitId}`);
+    if (!btn || !bar) return;
+
+    const lv = saveData.unitLevels[unitId] || 1;
+    const stats = getAllyStatsAtLevel(unitId, lv);
+    const cd = battle.cooldowns[unitId] || 0;
+
+    btn.disabled = cd > 0 || battle.energy < stats.cost;
+    const pct = cd > 0 ? Math.min(100, (cd / stats.dcd) * 100) : 0;
+    bar.style.width = `${pct}%`;
+  });
+}
+
+function renderBattle() {
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, LANE_Y);
+  skyGrad.addColorStop(0, '#0ea5e9');
+  skyGrad.addColorStop(1, '#bae6fd');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, canvas.width, LANE_Y);
+
+  ctx.fillStyle = '#4ade80';
+  ctx.beginPath();
+  ctx.arc(240, LANE_Y + 35, 190, Math.PI, 0);
+  ctx.arc(690, LANE_Y + 45, 240, Math.PI, 0);
+  ctx.fill();
+
+  ctx.fillStyle = '#15803d';
+  ctx.fillRect(0, LANE_Y, canvas.width, canvas.height - LANE_Y);
+  ctx.fillStyle = '#14532d';
+  ctx.fillRect(0, LANE_Y + 26, canvas.width, canvas.height - (LANE_Y + 26));
+
+  drawBase(ALLY_BASE_X, LANE_Y, battle.allyBase, '#38bdf8', 'Base Aliada');
+  drawBase(ENEMY_BASE_X, LANE_Y, battle.enemyBase, '#ef4444', 'Base Enemiga');
+
+  battle.allies.forEach((u) => drawUnit(u, true));
+  battle.enemies.forEach((u) => drawUnit(u, false));
+
+  battle.floatingTexts.forEach((ft) => {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, ft.life);
+    ctx.fillStyle = ft.color;
+    ctx.font = 'bold 14px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(ft.text, ft.x, ft.y);
+    ctx.restore();
+  });
+}
+
+function drawBase(x, y, baseObj, color, label) {
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(x - 28, y - 95, 56, 95);
+  ctx.fillStyle = color;
+  ctx.fillRect(x - 32, y - 105, 64, 14);
+
+  const pct = Math.max(0, baseObj.hp / baseObj.maxHp);
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(x - 42, y - 128, 84, 10);
+  ctx.fillStyle = color;
+  ctx.fillRect(x - 42, y - 128, 84 * pct, 10);
+
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 12px Segoe UI, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`${label}: ${Math.ceil(baseObj.hp)}/${baseObj.maxHp}`, x, y - 134);
+}
+
+function drawUnit(unit, isAlly) {
+  if (unit.isStructure) {
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(unit.x - 10, unit.y - 44, 20, 44);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(unit.x - 10, unit.y - 44, 20, 44);
+
+    const pct = Math.max(0, unit.hp / unit.maxHp);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(unit.x - 18, unit.y - 56, 36, 5);
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(unit.x - 18, unit.y - 56, 36 * pct, 5);
+
+    ctx.fillStyle = '#fef3c7';
+    ctx.font = 'bold 10px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${Math.ceil(unit.ttl)}s`, unit.x, unit.y - 60);
+    return;
+  }
+
+  const dir = isAlly ? 1 : -1;
+  ctx.fillStyle = unit.color;
+  ctx.beginPath();
+  ctx.roundRect(unit.x - 14, unit.y - 28, 28, 28, 7);
+  ctx.fill();
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(unit.x - 10, unit.y - 28);
+  ctx.lineTo(unit.x - 5, unit.y - 38);
+  ctx.lineTo(unit.x - 1, unit.y - 28);
+  ctx.moveTo(unit.x + 1, unit.y - 28);
+  ctx.lineTo(unit.x + 5, unit.y - 38);
+  ctx.lineTo(unit.x + 10, unit.y - 28);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath();
+  ctx.arc(unit.x + dir * 6, unit.y - 17, 2.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  const pct = Math.max(0, unit.hp / unit.maxHp);
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(unit.x - 16, unit.y - 46, 32, 5);
+  ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444';
+  ctx.fillRect(unit.x - 16, unit.y - 46, 32 * pct, 5);
+}
+
+function finishBattle(victory) {
+  battle.active = false;
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+
+  if (victory) {
+    const st = battle.stage;
+    const stageKey = `${st.chapter}-${st.stage}`;
+    const firstClear = !saveData.clearedStages.includes(stageKey);
+
+    if (firstClear) {
+      saveData.clearedStages.push(stageKey);
+    }
+
+    const reward = firstClear ? st.rewardCoins : Math.round(st.rewardCoins * 0.5);
+    saveData.wolfichas += reward;
+
+    let extraMsg = '';
+    if (st.unlockReward && !saveData.unlockedAllies.includes(st.unlockReward)) {
+      saveData.unlockedAllies.push(st.unlockReward);
+      extraMsg = ' ¡Además desbloqueaste gratis al Lobito Obrero en el Campamento!';
+    }
+
+    persistSave();
+    showModal(
+      '¡Victoria!',
+      `Superaste ${st.name} y ganaste +${reward} Wolfichas.${extraMsg}`,
+      () => {
+        showScreen('screen-hub');
+        showHubSubpanel('panel-map');
+      }
+    );
+  } else {
+    showModal(
+      'Derrota',
+      'La base aliada cayó. Ajusta tu equipo o sube niveles en el Campamento e inténtalo de nuevo.',
+      () => {
+        showScreen('screen-hub');
+        showHubSubpanel('panel-camp');
+      }
+    );
+  }
+}
+
+function battleLoop(now) {
+  if (!battle || !battle.active) return;
+
+  const dt = Math.min(0.05, (now - battle.lastFrameTime) / 1000);
+  battle.lastFrameTime = now;
+  battle.elapsed += dt;
+
+  battle.energy = Math.min(battle.maxEnergy, battle.energy + battle.energyRate * dt);
+  for (const id of Object.keys(battle.cooldowns)) {
+    if (battle.cooldowns[id] > 0) {
+      battle.cooldowns[id] = Math.max(0, battle.cooldowns[id] - dt);
+    }
+  }
+
+  handleSpawns(dt);
+
+  updateFactionUnits(battle.allies, battle.enemies, battle.enemyBase, ENEMY_BASE_X, true, dt);
+  updateFactionUnits(battle.enemies, battle.allies, battle.allyBase, ALLY_BASE_X, false, dt);
+
+  battle.allies = battle.allies.filter((u) => u.hp > 0);
+  battle.enemies = battle.enemies.filter((u) => u.hp > 0);
+
+  battle.floatingTexts.forEach((ft) => {
+    ft.y -= 24 * dt;
+    ft.life -= dt;
+  });
+  battle.floatingTexts = battle.floatingTexts.filter((ft) => ft.life > 0);
+
+  updateBattleHUD();
+  renderBattle();
+
+  if (battle.enemyBase.hp <= 0) {
+    finishBattle(true);
+    return;
+  }
+  if (battle.allyBase.hp <= 0) {
+    finishBattle(false);
+    return;
+  }
+
+  animFrameId = requestAnimationFrame(battleLoop);
+}
+
+function initEvents() {
+  document.getElementById('btn-open-chapters').onclick = () => {
+    updateCurrencyUI();
+    showScreen('screen-chapters');
+  };
+
+  document.getElementById('btn-toggle-audio').onclick = (e) => {
+    if (!menuAudio) {
+      menuAudio = new Audio('initiation_meadows_menu.mp3');
+      menuAudio.loop = true;
+    }
+    audioEnabled = !audioEnabled;
+    if (audioEnabled) {
+      menuAudio.play().catch(() => {});
+      e.target.textContent = 'Audio: ON';
+    } else {
+      menuAudio.pause();
+      e.target.textContent = 'Audio: OFF';
+    }
+  };
+
+  document.getElementById('btn-back-title').onclick = () => showScreen('screen-title');
+  document.getElementById('btn-back-chapters').onclick = () => showScreen('screen-chapters');
+
+  document.getElementById('btn-enter-ch0').onclick = () => {
+    updateCurrencyUI();
+    showScreen('screen-hub');
+    showHubSubpanel('panel-map');
+  };
+
+  document.getElementById('hub-open-map').onclick = () => showHubSubpanel('panel-map');
+  document.getElementById('hub-open-camp').onclick = () => showHubSubpanel('panel-camp');
+  document.getElementById('hub-open-shop').onclick = () => showHubSubpanel('panel-shop');
+
+  document.getElementById('btn-free-coins').onclick = () => {
+    saveData.wolfichas += 100;
+    persistSave();
+    showModal('Suministros recibidos', '¡Obtuviste +100 Wolfichas para probar mejoras en el Campamento!');
+  };
+
+  document.getElementById('btn-reset-save').onclick = () => {
+    saveData = defaultSave();
+    persistSave();
+    renderStagesList();
+    renderCampUnits();
+    showModal('Progreso reiniciado', 'Volviste al inicio del Chapter 0.');
+  };
+
+  document.getElementById('btn-upgrade-wallet').onclick = () => {
+    if (!battle || !battle.active || battle.walletLevel >= 5) return;
+    if (battle.energy >= battle.walletUpgradeCost) {
+      battle.energy -= battle.walletUpgradeCost;
+      battle.walletLevel += 1;
+      battle.maxEnergy += 120;
+      battle.energyRate += 5;
+      battle.walletUpgradeCost += 40;
+    }
+  };
+
+  document.getElementById('btn-retreat').onclick = () => {
+    if (battle) battle.active = false;
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    showScreen('screen-hub');
+    showHubSubpanel('panel-map');
+  };
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  initEvents();
+  updateCurrencyUI();
+  await loadAllUnits();
 });
-
-// Expone un helper opcional para probar cambios de etapa desde consola o al cerrar batalla
-window.setLastBattleStage = setLastBattleStage;
-
-requestAnimationFrame(loop);

@@ -1,0 +1,43 @@
+{
+  "id": "lobito_resortero",
+  "name": "Lobito Resortero",
+  "faction": "ALLY",
+  "color": "#67C8F5",
+  "unlockRequirement": {
+    "stageCleared": "0-4",
+    "cost": 1200
+  },
+  "projectile": {
+    "type": "pelotita",
+    "speedPx": 480,
+    "radius": 4,
+    "color": "#67C8F5"
+  },
+  "stats": {
+    "hp": 40,
+    "atk": 8,
+    "armor": 0,
+    "resistance": 0,
+    "speed": 4,
+    "range": 12,
+    "reload": 0.5,
+    "dcd": 6.0,
+    "cost": 200
+  },
+  "level10": {
+    "hp": 190,
+    "atk": 32
+  },
+  "icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png",
+    "dcd": "deploy-cooldown-icon.png",
+    "cost": "cost-icon.png"
+  },
+  "description": "Artillero de largo alcance (12). Lanza pelotitas cada 0.5s desde la retaguardia."
+}

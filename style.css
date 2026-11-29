@@ -55,7 +55,7 @@ body {
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
 }
 
 .btn:hover:not(:disabled) {
@@ -74,6 +74,11 @@ body {
 .btn-secondary {
   background: #334155;
   color: var(--text-main);
+}
+
+.btn-success {
+  background: var(--success);
+  color: #052e16;
 }
 
 .btn-ghost {
@@ -273,7 +278,7 @@ body {
 }
 
 .camp-unit-card.locked-unit {
-  opacity: 0.55;
+  opacity: 0.72;
 }
 
 .unit-header-row {
@@ -317,6 +322,7 @@ body {
   display: flex;
   gap: 8px;
   margin-top: 6px;
+  flex-wrap: wrap;
 }
 
 /* Battle Screen */

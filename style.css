@@ -31,7 +31,7 @@ body {
 
 #app {
   width: 100%;
-  max-width: 1040px;
+  max-width: 1060px;
 }
 
 .screen {
@@ -47,7 +47,6 @@ body {
   display: block;
 }
 
-/* Botones */
 .btn {
   border: none;
   border-radius: 10px;
@@ -141,7 +140,7 @@ body {
   color: var(--text-muted);
 }
 
-/* Top bar */
+/* Top bar & Divisas */
 .top-bar {
   display: flex;
   justify-content: space-between;
@@ -150,15 +149,33 @@ body {
   margin-bottom: 20px;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.wallet-strip {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .currency-pill {
   background: #0f172a;
   border: 1px solid var(--accent-warm);
   color: var(--accent-warm);
-  padding: 6px 14px;
+  padding: 5px 12px;
   border-radius: 999px;
   font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.ticket-pill {
+  border-color: #38bdf8;
+  color: #38bdf8;
+}
+
+.bill-pill {
+  border-color: #4ade80;
+  color: #4ade80;
 }
 
 /* Chapters */
@@ -449,7 +466,7 @@ body {
   border: 1px solid var(--accent);
   border-radius: 16px;
   padding: 24px;
-  max-width: 420px;
+  max-width: 440px;
   width: 90%;
   text-align: center;
   display: flex;

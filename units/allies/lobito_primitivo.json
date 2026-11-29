@@ -1,0 +1,57 @@
+{
+  "id": "lobito_primitivo",
+  "name": "Lobito Primitivo",
+  "faction": "ALLY",
+  "rarity": "Especial",
+  "gachaWeight": 15,
+  "color": "#DFE3D3",
+  "scale": 1.5,
+  "walkStyle": "gorilla",
+  "antiTraits": ["red"],
+  "antiTraitBonus": {
+    "dmgMultiplier": 1.5,
+    "defenseMultiplier": 1.25
+  },
+  "stunOnHit": {
+    "enabled": true,
+    "durationSeconds": 0.5
+  },
+  "aoeStuds": {
+    "width": 2,
+    "height": 2,
+    "dmgMultiplier": 1.0
+  },
+  "immunities": {
+    "stun": true,
+    "knockback": true,
+    "freeze": true
+  },
+  "knockbackImmune": true,
+  "stats": {
+    "hp": 120,
+    "atk": 15,
+    "armor": 10,
+    "resistance": 0,
+    "speed": 12,
+    "range": 4,
+    "reload": 3.0,
+    "dcd": 15.0,
+    "cost": 360
+  },
+  "level10": {
+    "hp": 540,
+    "atk": 60
+  },
+  "icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png",
+    "dcd": "deploy-cooldown-icon.png",
+    "cost": "cost-icon.png"
+  },
+  "description": "Tamaño x1.5, caminata tipo gorila, anti-Rojos (outline rojo), AoE de 2x2 studs que stunea 0.5s e inmune a stun, knockback y freeze."
+}

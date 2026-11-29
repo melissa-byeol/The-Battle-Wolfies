@@ -1234,7 +1234,7 @@ function initEvents() {
 
   document.getElementById('btn-toggle-audio').onclick = (e) => {
     if (!menuAudio) {
-      menuAudio = new Audio('initiation_meadows_menu.mp3');
+      menuAudio = new Audio('menu-ost/initiation_meadows_menu.mp3');
       menuAudio.loop = true;
     }
     audioEnabled = !audioEnabled;

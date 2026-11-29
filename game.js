@@ -119,6 +119,11 @@ const FALLBACK_UNITS = {
       rarity: 'Especial',
       color: '#14B8A6',
       unlockMethod: 'normal_whistle',
+      antiTraits: ['angel'],
+      antiTraitBonus: {
+        dmgMultiplier: 1.5,
+        defenseMultiplier: 1.25
+      },
       knockbackImmune: true,
       batFrenzyVsKnockbackImmune: {
         enabled: true,
@@ -129,7 +134,7 @@ const FALLBACK_UNITS = {
       stats: { hp: 70, atk: 15, armor: 0, resistance: 0, speed: 4, range: 5, reload: 1.5, dcd: 9.0, cost: 300 },
       level10: { hp: 320, atk: 65 },
       icons: { ...DEFAULT_STAT_ICONS },
-      description: 'Bateador teal inmune al knockback. Contra enemigos inmunes acelera su recarga a 0.5s y golpea en área pequeña hasta eliminarlos.'
+      description: 'Bateador teal anti-ángeles e inmune al knockback. Contra enemigos inmunes acelera su recarga a 0.5s y golpea en área pequeña hasta eliminarlos.'
     },
     lobito_vagabundo: {
       id: 'lobito_vagabundo',
@@ -457,7 +462,7 @@ const CHAPTER_0_STAGES = [
   }
 ];
 
-const SAVE_KEY = 'battle_wolfies_save_v4';
+const SAVE_KEY = 'battle_wolfies_save_v5';
 
 const defaultSave = () => ({
   wolfichas: 200,
@@ -701,7 +706,6 @@ function showModal(title, body, onClose = null) {
 }
 
 function drawRevealedWolfInScene(sctx, unit, bx, by, elapsed) {
-  // Resplandor según unidad
   const glowColor =
     unit.id === 'lobito_bateador'
       ? 'rgba(20, 184, 166, 0.45)'
@@ -763,7 +767,6 @@ function drawRevealedWolfInScene(sctx, unit, bx, by, elapsed) {
     sctx.stroke();
   }
 
-  // Ojos (ceño primitivo si es Lobito Primitivo)
   sctx.fillStyle = '#0f172a';
   sctx.beginPath();
   sctx.arc(bx + 7, by - h * 0.56, 3, 0, Math.PI * 2);
@@ -1751,7 +1754,6 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
               applyKnockback(target, isAlly, unit.knockbackOnHit.distancePx || 18);
             }
 
-            // AoE en studs (ej. 2x2 studs del Lobito Primitivo)
             if (unit.aoeStuds) {
               const halfSpanPx = ((unit.aoeStuds.width || 2) * STUD_TO_PX) * 0.5;
               const splashMult = unit.aoeStuds.dmgMultiplier ?? 1.0;
@@ -1769,7 +1771,6 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
               }
             }
 
-            // Pequeño AoE del Lobito Bateador mientras dura el frenesí
             if (inFrenzy) {
               const aoeRadius = batCfg.aoeRadiusPx || 48;
               const aoeDmgBase = Math.max(1, Math.round(rawDmg * (batCfg.aoeDamageMultiplier ?? 0.5)));
@@ -1937,7 +1938,6 @@ function drawUnit(unit, isAlly) {
   const earH = 10 * s;
   const dir = isAlly ? 1 : -1;
 
-  // Caminata estilo gorila: balanceo vertical y leve inclinación al avanzar
   let bobY = 0;
   let tilt = 0;
   if (unit.walkStyle === 'gorilla' && (unit.stunTimer || 0) <= 0) {
@@ -1953,20 +1953,22 @@ function drawUnit(unit, isAlly) {
   ctx.translate(ux, uy);
   ctx.rotate(tilt);
 
-  // Outline especial de rasgos enemigos (verde para zombi, rojo para rojo)
   const hasZombieTrait = !isAlly && unit.traits?.includes('zombie');
   const hasRedTrait = !isAlly && unit.traits?.includes('red');
+  const hasAngelTrait = !isAlly && unit.traits?.includes('angel');
 
   ctx.fillStyle = unit.color;
   ctx.beginPath();
   ctx.roundRect(-halfW, -h, w, h, 7 * s);
   ctx.fill();
 
-  if (hasZombieTrait) {
-    ctx.strokeStyle = '#22c55e';
-    ctx.lineWidth = 3.5;
-  } else if (hasRedTrait) {
-    ctx.strokeStyle = '#ef4444';
+  let traitStroke = null;
+  if (hasZombieTrait) traitStroke = '#22c55e';
+  else if (hasRedTrait) traitStroke = '#ef4444';
+  else if (hasAngelTrait) traitStroke = '#facc15';
+
+  if (traitStroke) {
+    ctx.strokeStyle = traitStroke;
     ctx.lineWidth = 3.5;
   } else {
     ctx.strokeStyle = '#0f172a';
@@ -1974,7 +1976,6 @@ function drawUnit(unit, isAlly) {
   }
   ctx.stroke();
 
-  // Manchas del Lobito Vagabundo (#59514C)
   if (unit.spotsColor) {
     ctx.fillStyle = unit.spotsColor;
     ctx.beginPath();
@@ -2002,8 +2003,8 @@ function drawUnit(unit, isAlly) {
     ctx.stroke();
   } else {
     ctx.fillStyle = unit.color;
-    ctx.strokeStyle = hasZombieTrait ? '#22c55e' : hasRedTrait ? '#ef4444' : '#0f172a';
-    ctx.lineWidth = hasZombieTrait || hasRedTrait ? 2.5 : 2;
+    ctx.strokeStyle = traitStroke || '#0f172a';
+    ctx.lineWidth = traitStroke ? 2.5 : 2;
     ctx.beginPath();
     ctx.moveTo(-10 * s, -h);
     ctx.lineTo(-5 * s, -h - earH);
@@ -2043,7 +2044,6 @@ function drawUnit(unit, isAlly) {
     ctx.stroke();
   }
 
-  // Ojo + ceño primitivo si aplica
   ctx.fillStyle = '#0f172a';
   ctx.beginPath();
   ctx.arc(dir * 6 * s, -17 * s, Math.max(1.8, 2.5 * s), 0, Math.PI * 2);
@@ -2060,7 +2060,6 @@ function drawUnit(unit, isAlly) {
 
   ctx.restore();
 
-  // Barra de vida
   const barW = Math.max(22, 32 * s);
   const pct = Math.max(0, unit.hp / unit.maxHp);
   ctx.fillStyle = '#0f172a';

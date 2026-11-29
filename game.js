@@ -12,11 +12,27 @@ const DEFAULT_STAT_ICONS = {
   cost: 'cost-icon.png'
 };
 
+const STAGE_TRACKS = {
+  menu: {
+    src: 'menu-ost/initiation_meadows_menu.mp3',
+    forcePlay: false
+  },
+  hardstage: {
+    src: 'menu-ost/initiation_meadows_hardstage.mp3',
+    forcePlay: true
+  },
+  steelfang_battle1: {
+    src: 'menu-ost/come_and_bite_hard_(steelfang_battle1).mp3',
+    forcePlay: true
+  }
+};
+
 const UNIT_PATHS = {
   allies: {
     lobito: 'units/allies/lobito.json',
     lobito_obrero: 'units/allies/lobito_obrero.json',
-    lobito_espadachin: 'units/allies/lobito_espadachin.json'
+    lobito_espadachin: 'units/allies/lobito_espadachin.json',
+    lobito_resortero: 'units/allies/lobito_resortero.json'
   },
   enemies: {
     lobito: 'units/enemies/lobito.json',
@@ -63,11 +79,28 @@ const FALLBACK_UNITS = {
       name: 'Lobito Espadachín',
       faction: 'ALLY',
       color: '#DE6294',
-      unlockRequirement: { stageCleared: '0-3', cost: 100 },
+      unlockRequirement: { stageCleared: '0-3', cost: 750 },
       stats: { hp: 70, atk: 15, armor: 0, resistance: 0, speed: 4, range: 5, reload: 1.0, dcd: 5.0, cost: 150 },
       level10: { hp: 310, atk: 55 },
       icons: { ...DEFAULT_STAT_ICONS },
       description: 'Duelista veloz con alcance medio (5) y ataques cada 1s. Ideal para limpiar enjambres.'
+    },
+    lobito_resortero: {
+      id: 'lobito_resortero',
+      name: 'Lobito Resortero',
+      faction: 'ALLY',
+      color: '#67C8F5',
+      unlockRequirement: { stageCleared: '0-4', cost: 1200 },
+      projectile: {
+        type: 'pelotita',
+        speedPx: 480,
+        radius: 4,
+        color: '#67C8F5'
+      },
+      stats: { hp: 40, atk: 8, armor: 0, resistance: 0, speed: 4, range: 12, reload: 0.5, dcd: 6.0, cost: 200 },
+      level10: { hp: 190, atk: 32 },
+      icons: { ...DEFAULT_STAT_ICONS },
+      description: 'Artillero de largo alcance (12). Lanza pelotitas cada 0.5s desde la retaguardia.'
     }
   },
   enemies: {
@@ -140,7 +173,8 @@ const CHAPTER_0_STAGES = [
     stage: 1,
     name: 'Hello World',
     description: 'Tu primera escaramuza en Initiation Meadows. Límite de 3 enemigos.',
-    rewardCoins: 60,
+    rewardCoins: 1000,
+    replayCoins: 300,
     enemyMultiplier: 0.5,
     enemyBase: { hp: 250, maxHp: 250 },
     allyBase: { hp: 250, maxHp: 250 },
@@ -159,7 +193,8 @@ const CHAPTER_0_STAGES = [
     stage: 2,
     name: 'Concrete Paws',
     description: '5 Lobitos + 1 Lobito Obrero + su Pared de Concreto ocupan exactamente los 7 cupos.',
-    rewardCoins: 100,
+    rewardCoins: 1500,
+    replayCoins: 450,
     unlockReward: 'lobito_obrero',
     enemyMultiplier: 0.5,
     enemyBase: { hp: 350, maxHp: 350 },
@@ -186,8 +221,9 @@ const CHAPTER_0_STAGES = [
     chapter: 0,
     stage: 3,
     name: 'Sharp Claws',
-    description: 'Cuidado con el Lobito Espadachín (rango 5, recarga 1s). Al ganar podrás reclutarlo en el Campamento por 100 ¢.',
-    rewardCoins: 150,
+    description: 'Cuidado con el Lobito Espadachín (rango 5, recarga 1s). Al ganar podrás reclutarlo por 750 ¢.',
+    rewardCoins: 2000,
+    replayCoins: 600,
     shopUnlockAvailable: 'lobito_espadachin',
     enemyMultiplier: 0.5,
     enemyBase: { hp: 450, maxHp: 450 },
@@ -213,8 +249,10 @@ const CHAPTER_0_STAGES = [
     chapter: 0,
     stage: 4,
     name: 'Playful Rush',
-    description: '¡Enjambre veloz de Cachorritos Traviesos respaldados por Lobitos Resorteros a distancia!',
-    rewardCoins: 200,
+    description: 'Enjambre veloz de Cachorritos Traviesos y Lobitos Resorteros. Habilita Lobito Resortero (1200 ¢).',
+    rewardCoins: 2500,
+    replayCoins: 750,
+    shopUnlockAvailable: 'lobito_resortero',
     enemyMultiplier: 0.5,
     enemyBase: { hp: 550, maxHp: 550 },
     allyBase: { hp: 400, maxHp: 400 },
@@ -243,27 +281,62 @@ const CHAPTER_0_STAGES = [
         { at: 12.0, unitId: 'lobito_resortero', count: 1 }
       ]
     }
+  },
+  {
+    chapter: 0,
+    stage: 5,
+    name: 'Four Of A Kind',
+    description: '¡Alerta del Lobito Oficial! Enemigos al 100% de stats base: Lobito, Obrero, Espadachín y Resortero juntos.',
+    rewardCoins: 5000,
+    replayCoins: 1500,
+    firstClearExtras: {
+      normalWhistles: 1,
+      wolfilletes: 50
+    },
+    trackKey: 'hardstage',
+    enemyMultiplier: 1.0,
+    enemyBase: { hp: 750, maxHp: 750 },
+    allyBase: { hp: 500, maxHp: 500 },
+    fieldLimits: {
+      maxEnemiesInField: 6,
+      perUnitLimit: {}
+    },
+    spawns: {
+      mode: 'pattern',
+      loop: true,
+      cycleDuration: 11.5,
+      events: [
+        { at: 4.0, unitId: 'lobito', count: 1 },
+        { at: 6.5, unitId: 'lobito_obrero', count: 1 },
+        { at: 9.0, unitId: 'lobito_espadachin', count: 1 },
+        { at: 11.5, unitId: 'lobito_resortero', count: 1 }
+      ]
+    }
   }
 ];
 
-const SAVE_KEY = 'battle_wolfies_save_v1';
+const SAVE_KEY = 'battle_wolfies_save_v2';
 
 const defaultSave = () => ({
-  wolfichas: 80,
+  wolfichas: 200,
+  normalWhistles: 0,
+  wolfilletes: 0,
   unlockedAllies: ['lobito'],
   loadout: ['lobito'],
   unitLevels: {
     lobito: 1,
     lobito_obrero: 1,
-    lobito_espadachin: 1
+    lobito_espadachin: 1,
+    lobito_resortero: 1
   },
   clearedStages: []
 });
 
 let saveData = loadSave();
 let unitDB = { allies: {}, enemies: {} };
-let menuAudio = null;
 let audioEnabled = false;
+let currentTrackKey = null;
+let currentAudioObj = null;
 
 function loadSave() {
   try {
@@ -278,6 +351,7 @@ function loadSave() {
         lobito: 1,
         lobito_obrero: 1,
         lobito_espadachin: 1,
+        lobito_resortero: 1,
         ...(parsed.unitLevels || {})
       }
     };
@@ -296,6 +370,56 @@ function persistSave() {
 function updateCurrencyUI() {
   document.getElementById('wallet-chapters').textContent = saveData.wolfichas;
   document.getElementById('wallet-hub').textContent = saveData.wolfichas;
+  document.getElementById('tickets-chapters').textContent = saveData.normalWhistles;
+  document.getElementById('tickets-hub').textContent = saveData.normalWhistles;
+  document.getElementById('bills-chapters').textContent = saveData.wolfilletes;
+  document.getElementById('bills-hub').textContent = saveData.wolfilletes;
+
+  const invTickets = document.getElementById('inv-tickets');
+  const invBills = document.getElementById('inv-bills');
+  if (invTickets) invTickets.textContent = saveData.normalWhistles;
+  if (invBills) invBills.textContent = saveData.wolfilletes;
+}
+
+// =========================================================
+// GESTOR DE AUDIO (CON FORCEPLAY PARA ETAPAS INTENSAS / JEFES)
+// =========================================================
+function playStageTrack(trackKey) {
+  const track = STAGE_TRACKS[trackKey];
+  if (!track) return;
+
+  if (!track.forcePlay && !audioEnabled) {
+    stopCurrentAudio();
+    return;
+  }
+
+  if (currentTrackKey === trackKey && currentAudioObj && !currentAudioObj.paused) {
+    return;
+  }
+
+  stopCurrentAudio();
+
+  const audio = new Audio(track.src);
+  audio.loop = true;
+  currentTrackKey = trackKey;
+  currentAudioObj = audio;
+  audio.play().catch(() => {});
+}
+
+function stopCurrentAudio() {
+  if (currentAudioObj) {
+    currentAudioObj.pause();
+    currentAudioObj.currentTime = 0;
+  }
+  currentAudioObj = null;
+  currentTrackKey = null;
+}
+
+function restoreMenuTrackIfEnabled() {
+  stopCurrentAudio();
+  if (audioEnabled) {
+    playStageTrack('menu');
+  }
 }
 
 function getStatIconSrc(unit, statKey) {
@@ -336,7 +460,7 @@ function getAllyStatsAtLevel(unitId, level) {
 }
 
 function getUpgradeCost(currentLevel) {
-  return 30 + currentLevel * 20;
+  return 100 + currentLevel * 75;
 }
 
 function getUnlockInfo(unit) {
@@ -382,6 +506,7 @@ function showHubSubpanel(panelId) {
   document.getElementById(panelId).classList.add('active');
   if (panelId === 'panel-map') renderStagesList();
   if (panelId === 'panel-camp') renderCampUnits();
+  if (panelId === 'panel-shop') updateCurrencyUI();
 }
 
 function showModal(title, body, onClose = null) {
@@ -408,9 +533,15 @@ function renderStagesList() {
     let extraRewardText = '';
     if (st.unlockReward) {
       extraRewardText = ' + <strong>Lobito Obrero (Gratis)</strong>';
-    } else if (st.shopUnlockAvailable) {
-      extraRewardText = ' + <strong>Habilita Lobito Espadachín (100 ¢)</strong>';
+    } else if (st.shopUnlockAvailable === 'lobito_espadachin') {
+      extraRewardText = ' + <strong>Habilita Espadachín (750 ¢)</strong>';
+    } else if (st.shopUnlockAvailable === 'lobito_resortero') {
+      extraRewardText = ' + <strong>Habilita Resortero (1200 ¢)</strong>';
+    } else if (st.firstClearExtras) {
+      extraRewardText = ` + <strong>${st.firstClearExtras.normalWhistles} Silbato Normal</strong> + <strong>${st.firstClearExtras.wolfilletes} Wolfilletes</strong>`;
     }
+
+    const multBadge = st.enemyMultiplier === 1.0 ? ' • 🔥 100% Stats' : '';
 
     const card = document.createElement('div');
     card.className = 'stage-card';
@@ -421,7 +552,8 @@ function renderStagesList() {
       </div>
       <p style="font-size:0.86rem;color:#94a3b8;">${st.description}</p>
       <div style="font-size:0.82rem;color:#cbd5e1;">
-        Max Enemies: <strong>${st.fieldLimits.maxEnemiesInField}</strong> • Recompensa: <strong>+${st.rewardCoins} ¢</strong>${extraRewardText}
+        Max Enemies: <strong>${st.fieldLimits.maxEnemiesInField}</strong>${multBadge}<br />
+        1.ª Win: <strong>+${st.rewardCoins} ¢</strong>${extraRewardText} • Replay: <strong>+${st.replayCoins} ¢</strong>
       </div>
     `;
 
@@ -587,6 +719,10 @@ function getStageEnemyMultiplier(stageConfig, unitDef) {
 
 function startBattle(stageConfig) {
   if (animFrameId) cancelAnimationFrame(animFrameId);
+
+  if (stageConfig.trackKey) {
+    playStageTrack(stageConfig.trackKey);
+  }
 
   const cooldowns = {};
   saveData.loadout.forEach((id) => {
@@ -848,7 +984,6 @@ function updateProjectiles(dt) {
   for (const p of battle.projectiles) {
     p.x += p.dir * p.speedPx * dt;
 
-    // Altura parabólica suave para la pelotita del Resortero
     const totalSpan = Math.max(20, Math.abs(p.targetX - p.startX));
     const traveled = Math.abs(p.x - p.startX);
     const progress = Math.min(1, traveled / totalSpan);
@@ -869,7 +1004,6 @@ function updateProjectiles(dt) {
       const opposingList = p.isAlly ? battle.enemies : battle.allies;
       let target = opposingList.find((u) => u.instanceId === p.targetInstanceId && u.hp > 0);
 
-      // Si el objetivo original murió en el aire, impacta al enemigo más cercano al punto de caída
       if (!target) {
         let bestDist = 32;
         for (const candidate of opposingList) {
@@ -1014,7 +1148,6 @@ function renderBattle() {
   battle.allies.forEach((u) => drawUnit(u, true));
   battle.enemies.forEach((u) => drawUnit(u, false));
 
-  // Proyectiles (pelotitas del Lobito Resortero)
   battle.projectiles.forEach((p) => {
     const py = p.renderY ?? p.y;
     ctx.fillStyle = p.color;
@@ -1091,7 +1224,6 @@ function drawUnit(unit, isAlly) {
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // Orejas triangulares escaladas
   ctx.beginPath();
   ctx.moveTo(unit.x - 10 * s, unit.y - h);
   ctx.lineTo(unit.x - 5 * s, unit.y - h - earH);
@@ -1102,7 +1234,6 @@ function drawUnit(unit, isAlly) {
   ctx.fill();
   ctx.stroke();
 
-  // Detalle de espada para Lobito Espadachín
   if (unit.id === 'lobito_espadachin') {
     ctx.strokeStyle = '#f8fafc';
     ctx.lineWidth = 2.5;
@@ -1112,7 +1243,6 @@ function drawUnit(unit, isAlly) {
     ctx.stroke();
   }
 
-  // Detalle de resortera para Lobito Resortero
   if (unit.id === 'lobito_resortero') {
     ctx.strokeStyle = '#92400e';
     ctx.lineWidth = 2.5;
@@ -1122,13 +1252,11 @@ function drawUnit(unit, isAlly) {
     ctx.stroke();
   }
 
-  // Ojo
   ctx.fillStyle = '#0f172a';
   ctx.beginPath();
   ctx.arc(unit.x + dir * 6 * s, unit.y - 17 * s, Math.max(1.8, 2.5 * s), 0, Math.PI * 2);
   ctx.fill();
 
-  // Barra de vida
   const barW = Math.max(22, 32 * s);
   const pct = Math.max(0, unit.hp / unit.maxHp);
   ctx.fillStyle = '#0f172a';
@@ -1141,6 +1269,8 @@ function finishBattle(victory) {
   battle.active = false;
   if (animFrameId) cancelAnimationFrame(animFrameId);
 
+  const hadSpecialTrack = Boolean(battle.stage.trackKey);
+
   if (victory) {
     const st = battle.stage;
     const stageKey = `${st.chapter}-${st.stage}`;
@@ -1150,15 +1280,25 @@ function finishBattle(victory) {
       saveData.clearedStages.push(stageKey);
     }
 
-    const reward = firstClear ? st.rewardCoins : Math.round(st.rewardCoins * 0.5);
+    const reward = firstClear ? st.rewardCoins : st.replayCoins;
     saveData.wolfichas += reward;
 
     let extraMsg = '';
+    if (firstClear && st.firstClearExtras) {
+      const wCount = st.firstClearExtras.normalWhistles || 0;
+      const bCount = st.firstClearExtras.wolfilletes || 0;
+      saveData.normalWhistles += wCount;
+      saveData.wolfilletes += bCount;
+      extraMsg += ` Además recibiste +${wCount} Silbato Normal y +${bCount} Wolfilletes.`;
+    }
+
     if (st.unlockReward && !saveData.unlockedAllies.includes(st.unlockReward)) {
       saveData.unlockedAllies.push(st.unlockReward);
-      extraMsg = ' ¡Además desbloqueaste gratis al Lobito Obrero en el Campamento!';
-    } else if (st.shopUnlockAvailable && !saveData.unlockedAllies.includes(st.shopUnlockAvailable)) {
-      extraMsg = ' ¡Ya puedes reclutar al Lobito Espadachín en el Campamento por 100 ¢!';
+      extraMsg += ' ¡Desbloqueaste gratis al Lobito Obrero en el Campamento!';
+    } else if (st.shopUnlockAvailable === 'lobito_espadachin' && !saveData.unlockedAllies.includes('lobito_espadachin')) {
+      extraMsg += ' ¡Ya puedes reclutar al Lobito Espadachín en el Campamento por 750 ¢!';
+    } else if (st.shopUnlockAvailable === 'lobito_resortero' && !saveData.unlockedAllies.includes('lobito_resortero')) {
+      extraMsg += ' ¡Ya puedes reclutar al Lobito Resortero en el Campamento por 1200 ¢!';
     }
 
     persistSave();
@@ -1166,6 +1306,7 @@ function finishBattle(victory) {
       '¡Victoria!',
       `Superaste ${st.name} y ganaste +${reward} Wolfichas.${extraMsg}`,
       () => {
+        if (hadSpecialTrack) restoreMenuTrackIfEnabled();
         showScreen('screen-hub');
         showHubSubpanel(st.shopUnlockAvailable ? 'panel-camp' : 'panel-map');
       }
@@ -1175,6 +1316,7 @@ function finishBattle(victory) {
       'Derrota',
       'La base aliada cayó. Ajusta tu equipo o sube niveles en el Campamento e inténtalo de nuevo.',
       () => {
+        if (hadSpecialTrack) restoreMenuTrackIfEnabled();
         showScreen('screen-hub');
         showHubSubpanel('panel-camp');
       }
@@ -1233,17 +1375,17 @@ function initEvents() {
   };
 
   document.getElementById('btn-toggle-audio').onclick = (e) => {
-    if (!menuAudio) {
-      menuAudio = new Audio('menu-ost/initiation_meadows_menu.mp3');
-      menuAudio.loop = true;
-    }
     audioEnabled = !audioEnabled;
     if (audioEnabled) {
-      menuAudio.play().catch(() => {});
       e.target.textContent = 'Audio: ON';
+      if (!battle || !battle.active || !battle.stage.trackKey) {
+        playStageTrack('menu');
+      }
     } else {
-      menuAudio.pause();
       e.target.textContent = 'Audio: OFF';
+      if (!battle || !battle.active || !battle.stage.trackKey) {
+        stopCurrentAudio();
+      }
     }
   };
 
@@ -1261,9 +1403,9 @@ function initEvents() {
   document.getElementById('hub-open-shop').onclick = () => showHubSubpanel('panel-shop');
 
   document.getElementById('btn-free-coins').onclick = () => {
-    saveData.wolfichas += 100;
+    saveData.wolfichas += 500;
     persistSave();
-    showModal('Suministros recibidos', '¡Obtuviste +100 Wolfichas para reclutar o subir niveles!');
+    showModal('Suministros recibidos', '¡Obtuviste +500 Wolfichas para reclutar o subir niveles!');
   };
 
   document.getElementById('btn-reset-save').onclick = () => {
@@ -1286,8 +1428,10 @@ function initEvents() {
   };
 
   document.getElementById('btn-retreat').onclick = () => {
+    const hadSpecialTrack = Boolean(battle?.stage?.trackKey);
     if (battle) battle.active = false;
     if (animFrameId) cancelAnimationFrame(animFrameId);
+    if (hadSpecialTrack) restoreMenuTrackIfEnabled();
     showScreen('screen-hub');
     showHubSubpanel('panel-map');
   };

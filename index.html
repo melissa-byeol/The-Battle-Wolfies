@@ -27,13 +27,17 @@
       <header class="top-bar">
         <button id="btn-back-title" class="btn btn-ghost">← Menú</button>
         <h2>Seleccionar Capítulo</h2>
-        <div class="currency-pill">Wolfichas: <span id="wallet-chapters">0</span> ¢</div>
+        <div class="wallet-strip">
+          <div class="currency-pill">Wolfichas: <span id="wallet-chapters">0</span> ¢</div>
+          <div class="currency-pill ticket-pill">🎫 Silbatos: <span id="tickets-chapters">0</span></div>
+          <div class="currency-pill bill-pill">💵 Wolfilletes: <span id="bills-chapters">0</span></div>
+        </div>
       </header>
       <div class="chapters-grid">
         <article class="chapter-card unlocked" data-chapter="0">
           <div class="chapter-tag">CHAPTER 0</div>
           <h3>Initiation Meadows</h3>
-          <p>Enemigos al 50% de stats base (Stages 1–4). Aprende el triángulo táctico de la manada.</p>
+          <p>Enemigos al 50% en Stages 1–4 y al 100% en Stage 5. Domina las 4 clases básicas.</p>
           <button id="btn-enter-ch0" class="btn btn-primary">Entrar al Hub</button>
         </article>
 
@@ -58,7 +62,11 @@
       <header class="top-bar">
         <button id="btn-back-chapters" class="btn btn-ghost">← Capítulos</button>
         <h2>Chapter 0: Initiation Meadows</h2>
-        <div class="currency-pill">Wolfichas: <span id="wallet-hub">0</span> ¢</div>
+        <div class="wallet-strip">
+          <div class="currency-pill">Wolfichas: <span id="wallet-hub">0</span> ¢</div>
+          <div class="currency-pill ticket-pill">🎫 Silbatos: <span id="tickets-hub">0</span></div>
+          <div class="currency-pill bill-pill">💵 Wolfilletes: <span id="bills-hub">0</span></div>
+        </div>
       </header>
 
       <div class="hub-grid">
@@ -79,7 +87,7 @@
         <div class="hub-card" id="hub-open-shop">
           <div class="hub-icon">🛒</div>
           <h3>Tienda</h3>
-          <p>Suministros y utilidades rápidas de prototipo.</p>
+          <p>Suministros, inventario de tickets y utilidades rápidas.</p>
           <button class="btn btn-secondary">Abrir Tienda</button>
         </div>
       </div>
@@ -90,7 +98,7 @@
         <div id="stages-list" class="stages-grid"></div>
       </div>
 
-      <!-- SUBPANEL: CAMPAMENTO (LOADOUT, DESBLOQUEOS Y NIVELES) -->
+      <!-- SUBPANEL: CAMPAMENTO -->
       <div id="panel-camp" class="hub-subpanel">
         <div class="panel-header">
           <h3>Campamento • Loadout Activo (Máx. 4)</h3>
@@ -101,16 +109,24 @@
 
       <!-- SUBPANEL: TIENDA -->
       <div id="panel-shop" class="hub-subpanel">
-        <h3>Tienda del Campamento</h3>
+        <h3>Tienda e Inventario del Campamento</h3>
         <div class="shop-grid">
           <div class="shop-item">
-            <h4>Bolsa de Entrenamiento (+100 ¢)</h4>
+            <h4>Inventario Especial</h4>
+            <p>
+              🎫 Silbatos Normales: <strong id="inv-tickets">0</strong><br />
+              💵 Wolfilletes: <strong id="inv-bills">0</strong>
+            </p>
+            <small style="color:#94a3b8;">Se obtienen al superar etapas clave como Stage 5: Four Of A Kind.</small>
+          </div>
+          <div class="shop-item">
+            <h4>Bolsa de Entrenamiento (+500 ¢)</h4>
             <p>Refuerzo de Wolfichas de prueba para reclutar o subir niveles rápido.</p>
-            <button id="btn-free-coins" class="btn btn-primary">Reclamar +100 ¢ (Proto)</button>
+            <button id="btn-free-coins" class="btn btn-primary">Reclamar +500 ¢ (Proto)</button>
           </div>
           <div class="shop-item">
             <h4>Resetear Progreso</h4>
-            <p>Reinicia etapas superadas, niveles y desbloqueos.</p>
+            <p>Reinicia etapas superadas, divisas, niveles y desbloqueos.</p>
             <button id="btn-reset-save" class="btn btn-danger">Reset Save</button>
           </div>
         </div>
@@ -126,7 +142,7 @@
           <small id="battle-enemy-counter">Enemigos en campo: 0 / 3</small>
         </div>
         <div class="battle-wallet">
-          <span>Energía: <strong id="battle-energy">50</strong> / <strong id="battle-max-energy">300</strong> ¢</span>
+          <span>Energía: <strong id="battle-energy">60</strong> / <strong id="battle-max-energy">300</strong> ¢</span>
           <button id="btn-upgrade-wallet" class="btn btn-wallet">Mejorar Bolsa (¢50)</button>
         </div>
       </header>

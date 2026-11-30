@@ -24,6 +24,10 @@ const STAGE_TRACKS = {
   steelfang_battle1: {
     src: 'menu-ost/come_and_bite_hard_(steelfang_battle1).mp3',
     forcePlay: true
+  },
+  outside_the_woodhouse: {
+    src:  'menu-ost/outside_the_woodhouse.mp3',
+    forcePlay: true
   }
 };
 
@@ -673,6 +677,7 @@ const CHAPTER_0_STAGES = [
     stage: 9,
     name: 'Last Sunset, Last Trial',
     theme: 'last_sunset',
+    trackKey: 'outside_the_woodhouse',
     arenaLengthStuds: 150,
     description: 'El sol cae sobre la pradera en una arena de 150 studs: 100% stats enemigos, hasta 20 en campo, regreso de Cachorritos Traviesos y el debut de Lobito Espadachín Dual.',
     rewardCoins: 4500,

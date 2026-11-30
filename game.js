@@ -33,6 +33,16 @@ const NORMAL_WHISTLE_POOL = [
   { unitId: 'lobito_primitivo', weight: 15 }
 ];
 
+const DAILY_REWARDS = [
+  { day: 1, wolfilletes: 25, normalWhistles: 1 },
+  { day: 2, wolfilletes: 25, normalWhistles: 1 },
+  { day: 3, wolfilletes: 50, normalWhistles: 2 },
+  { day: 4, wolfilletes: 50, normalWhistles: 2 },
+  { day: 5, wolfilletes: 75, normalWhistles: 2 },
+  { day: 6, wolfilletes: 75, normalWhistles: 2 },
+  { day: 7, wolfilletes: 100, normalWhistles: 5 }
+];
+
 const UNIT_PATHS = {
   allies: {
     lobito: 'units/allies/lobito.json',
@@ -41,7 +51,8 @@ const UNIT_PATHS = {
     lobito_resortero: 'units/allies/lobito_resortero.json',
     lobito_bateador: 'units/allies/lobito_bateador.json',
     lobito_vagabundo: 'units/allies/lobito_vagabundo.json',
-    lobito_primitivo: 'units/allies/lobito_primitivo.json'
+    lobito_primitivo: 'units/allies/lobito_primitivo.json',
+    lobita_daga_agil: 'units/allies/lobita_daga_agil.json'
   },
   enemies: {
     lobito: 'units/enemies/lobito.json',
@@ -49,7 +60,8 @@ const UNIT_PATHS = {
     lobito_espadachin: 'units/enemies/lobito_espadachin.json',
     lobito_resortero: 'units/enemies/lobito_resortero.json',
     cachorrito_travieso: 'units/enemies/cachorrito_travieso.json',
-    lobito_dodgeball: 'units/enemies/lobito_dodgeball.json'
+    lobito_dodgeball: 'units/enemies/lobito_dodgeball.json',
+    lobita_daga_agil: 'units/enemies/lobita_daga_agil.json'
   }
 };
 
@@ -185,6 +197,27 @@ const FALLBACK_UNITS = {
       level10: { hp: 540, atk: 60 },
       icons: { ...DEFAULT_STAT_ICONS },
       description: 'Tamaño x1.5, caminata tipo gorila, anti-Rojos (outline rojo), AoE de 2x2 studs que stunea 0.5s e inmune a stun, knockback y freeze.'
+    },
+    lobita_daga_agil: {
+      id: 'lobita_daga_agil',
+      name: 'Lobita Daga Ágil',
+      faction: 'ALLY',
+      color: '#8074E7',
+      unlockRequirement: {
+        stageCleared: '0-7',
+        currency: 'wolfilletes',
+        cost: 50
+      },
+      daggerDashSkill: {
+        everyAttacks: 10,
+        startCharged: true,
+        jumpStuds: 10,
+        damageMultiplier: 3.0
+      },
+      stats: { hp: 40, atk: 10, armor: 0, resistance: 0, speed: 5, range: 4, reload: 1.0, dcd: 5.0, cost: 180 },
+      level10: { hp: 185, atk: 42 },
+      icons: { ...DEFAULT_STAT_ICONS },
+      description: 'Al atacar por primera vez y cada 10 golpes, salta 10 studs adelante e impacta con x3 DMG si hay un enemigo en el aterrizaje.'
     }
   },
   enemies: {
@@ -271,6 +304,22 @@ const FALLBACK_UNITS = {
         color: '#FB7185'
       },
       stats: { hp: 80, atk: 20, armor: 0, resistance: 0, speed: 2, range: 15, reload: 3.0, dcd: 8.0, cost: 300 },
+      icons: { ...DEFAULT_STAT_ICONS }
+    },
+    lobita_daga_agil: {
+      id: 'lobita_daga_agil',
+      name: 'Lobita Daga Ágil',
+      faction: 'ENEMY',
+      traits: [],
+      color: '#8074E7',
+      chapter0Multiplier: 0.5,
+      daggerDashSkill: {
+        everyAttacks: 10,
+        startCharged: true,
+        jumpStuds: 10,
+        damageMultiplier: 3.0
+      },
+      stats: { hp: 40, atk: 10, armor: 0, resistance: 0, speed: 5, range: 4, reload: 1.0, dcd: 5.0, cost: 180 },
       icons: { ...DEFAULT_STAT_ICONS }
     }
   }
@@ -459,10 +508,51 @@ const CHAPTER_0_STAGES = [
         { at: 4.5, unitId: 'lobito_dodgeball', count: 1 }
       ]
     }
+  },
+  {
+    chapter: 0,
+    stage: 7,
+    name: 'Knives & Swords',
+    arenaLengthStuds: 100,
+    description: 'Duelo de filos: Lobitos Espadachines y el debut de Lobita Daga Ágil. Habilita reclutarla por 50 Wolfilletes.',
+    rewardCoins: 3200,
+    replayCoins: 950,
+    firstClearExtras: {
+      normalWhistles: 1
+    },
+    shopUnlockAvailable: 'lobita_daga_agil',
+    enemyMultiplier: 0.5,
+    enemyBase: { hp: 720, maxHp: 720 },
+    allyBase: { hp: 500, maxHp: 500 },
+    fieldLimits: {
+      maxEnemiesInField: 12,
+      perUnitLimit: {
+        lobito_espadachin: 5
+      }
+    },
+    spawns: {
+      mode: 'pattern',
+      loop: true,
+      cycleDuration: 22.0,
+      events: [
+        { at: 4.0, unitId: 'lobito', count: 1 },
+        { at: 8.0, unitId: 'lobito_espadachin', count: 1 },
+        {
+          at: 10.0,
+          unitId: 'lobita_daga_agil',
+          count: 1,
+          logMsg: '¡Lobita Daga Ágil irrumpe en el escenario!'
+        },
+        { at: 13.0, unitId: 'lobito_espadachin', count: 1 },
+        { at: 15.0, unitId: 'lobito_espadachin', count: 1 },
+        { at: 19.0, unitId: 'lobito', count: 1 },
+        { at: 22.0, unitId: 'lobita_daga_agil', count: 1 }
+      ]
+    }
   }
 ];
 
-const SAVE_KEY = 'battle_wolfies_save_v5';
+const SAVE_KEY = 'battle_wolfies_save_v6';
 
 const defaultSave = () => ({
   wolfichas: 200,
@@ -478,9 +568,12 @@ const defaultSave = () => ({
     lobito_resortero: 1,
     lobito_bateador: 1,
     lobito_vagabundo: 1,
-    lobito_primitivo: 1
+    lobito_primitivo: 1,
+    lobita_daga_agil: 1
   },
-  clearedStages: []
+  clearedStages: [],
+  dailyStreak: 0,
+  lastDailyClaimDate: null
 });
 
 let saveData = loadSave();
@@ -508,8 +601,11 @@ function loadSave() {
         lobito_bateador: 1,
         lobito_vagabundo: 1,
         lobito_primitivo: 1,
+        lobita_daga_agil: 1,
         ...(parsed.unitLevels || {})
-      }
+      },
+      dailyStreak: Number.isFinite(parsed.dailyStreak) ? parsed.dailyStreak : 0,
+      lastDailyClaimDate: parsed.lastDailyClaimDate || null
     };
   } catch (_) {
     return defaultSave();
@@ -521,6 +617,68 @@ function persistSave() {
     localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
   } catch (_) {}
   updateCurrencyUI();
+}
+
+// =========================================================
+// RECOMPENSAS DIARIAS (CICLO DE 7 DÍAS)
+// =========================================================
+function getLocalDateKey(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function canClaimDailyReward() {
+  return saveData.lastDailyClaimDate !== getLocalDateKey();
+}
+
+function getNextDailyReward() {
+  const nextDay = saveData.dailyStreak >= DAILY_REWARDS.length ? 1 : saveData.dailyStreak + 1;
+  return DAILY_REWARDS[nextDay - 1];
+}
+
+function updateDailyBadgeUI() {
+  const badge = document.getElementById('daily-badge');
+  if (!badge) return;
+
+  const available = canClaimDailyReward();
+  if (available) {
+    badge.textContent = '!';
+    badge.classList.remove('claimed');
+  } else {
+    badge.textContent = `${saveData.dailyStreak}/7`;
+    badge.classList.add('claimed');
+  }
+}
+
+function openDailyRewardModal(onClose = null) {
+  const scheduleSummary = DAILY_REWARDS.map((r) => {
+    const marker = r.day === saveData.dailyStreak && !canClaimDailyReward() ? ' [Reclamado hoy]' : '';
+    return `Día ${r.day}: ${r.wolfilletes} Wolfilletes + ${r.normalWhistles} Silbato${r.normalWhistles === 1 ? '' : 's'}${marker}`;
+  }).join('\n');
+
+  if (!canClaimDailyReward()) {
+    showModal(
+      `Recompensas Diarias (Día ${saveData.dailyStreak}/7 completado)`,
+      `Ya reclamaste la recompensa de hoy.\n\nCalendario semanal:\n${scheduleSummary}`,
+      onClose
+    );
+    return;
+  }
+
+  const reward = getNextDailyReward();
+  saveData.dailyStreak = reward.day;
+  saveData.lastDailyClaimDate = getLocalDateKey();
+  saveData.wolfilletes += reward.wolfilletes;
+  saveData.normalWhistles += reward.normalWhistles;
+  persistSave();
+
+  showModal(
+    `¡Recompensa Diaria — Día ${reward.day}/7!`,
+    `Recibiste +${reward.wolfilletes} Wolfilletes y +${reward.normalWhistles} Silbato${reward.normalWhistles === 1 ? '' : 's'} Normal${reward.normalWhistles === 1 ? '' : 'es'}.\n\nCalendario semanal:\n${scheduleSummary}`,
+    onClose
+  );
 }
 
 function updateCurrencyUI() {
@@ -543,6 +701,8 @@ function updateCurrencyUI() {
 
   const maxSlotsEl = document.getElementById('max-slots-label');
   if (maxSlotsEl) maxSlotsEl.textContent = saveData.maxLoadoutSlots;
+
+  updateDailyBadgeUI();
 }
 
 // =========================================================
@@ -632,18 +792,22 @@ function getUpgradeCost(currentLevel) {
 
 function getUnlockInfo(unit) {
   if (unit.unlockMethod === 'normal_whistle') {
-    return { canPurchase: false, cost: 0, stageLabel: 'Silbato Normal 🎫' };
+    return { canPurchase: false, cost: 0, currency: 'wolfichas', currencyLabel: '¢', stageLabel: 'Silbato Normal 🎫' };
   }
   if (!unit.unlockRequirement) {
-    return { canPurchase: true, cost: 0, stageLabel: '' };
+    return { canPurchase: true, cost: 0, currency: 'wolfichas', currencyLabel: '¢', stageLabel: '' };
   }
   const reqStage = unit.unlockRequirement.stageCleared;
   const cost = unit.unlockRequirement.cost ?? 0;
+  const currency = unit.unlockRequirement.currency || 'wolfichas';
+  const currencyLabel = currency === 'wolfilletes' ? 'Wolfilletes' : '¢';
   const stageDone = saveData.clearedStages.includes(reqStage);
   const stageNum = reqStage.split('-')[1] || reqStage;
   return {
     canPurchase: stageDone,
     cost,
+    currency,
+    currencyLabel,
     stageLabel: `Stage ${stageNum}`
   };
 }
@@ -1066,14 +1230,30 @@ function renderStagesList() {
     const isUnlocked = st.stage === 1 || saveData.clearedStages.includes(`0-${st.stage - 1}`);
 
     let extraRewardText = '';
+    if (st.firstClearExtras) {
+      const extras = [];
+      if (st.firstClearExtras.normalWhistles) {
+        extras.push(`<strong>+${st.firstClearExtras.normalWhistles} Silbato Normal</strong>`);
+      }
+      if (st.firstClearExtras.wolfilletes) {
+        extras.push(`<strong>+${st.firstClearExtras.wolfilletes} Wolfilletes</strong>`);
+      }
+      if (st.firstClearExtras.unlockFifthSlot) {
+        extras.push('<strong>5.º Slot</strong>');
+      }
+      if (extras.length > 0) {
+        extraRewardText += ` + ${extras.join(' + ')}`;
+      }
+    }
+
     if (st.unlockReward) {
-      extraRewardText = ' + <strong>Lobito Obrero (Gratis)</strong>';
+      extraRewardText += ' + <strong>Lobito Obrero (Gratis)</strong>';
     } else if (st.shopUnlockAvailable === 'lobito_espadachin') {
-      extraRewardText = ' + <strong>Habilita Espadachín (750 ¢)</strong>';
+      extraRewardText += ' + <strong>Habilita Espadachín (750 ¢)</strong>';
     } else if (st.shopUnlockAvailable === 'lobito_resortero') {
-      extraRewardText = ' + <strong>Habilita Resortero (1200 ¢)</strong>';
-    } else if (st.firstClearExtras) {
-      extraRewardText = ' + <strong>1 Silbato Normal</strong> + <strong>50 Wolfilletes</strong> + <strong>5.º Slot</strong>';
+      extraRewardText += ' + <strong>Habilita Resortero (1200 ¢)</strong>';
+    } else if (st.shopUnlockAvailable === 'lobita_daga_agil') {
+      extraRewardText += ' + <strong>Habilita Lobita Daga Ágil (50 Wolfilletes)</strong>';
     }
 
     const multBadge = st.enemyMultiplier === 1.0 ? ' • 🔥 100% Stats' : '';
@@ -1122,7 +1302,7 @@ function renderCampUnits() {
     } else if (unit.unlockMethod === 'normal_whistle') {
       statusBadge = '🎫 Se obtiene con Silbato Normal';
     } else if (unlockInfo.canPurchase && unlockInfo.cost > 0) {
-      statusBadge = `🔓 Listo para reclutar (${unlockInfo.cost} ¢)`;
+      statusBadge = `🔓 Listo para reclutar (${unlockInfo.cost} ${unlockInfo.currencyLabel})`;
     } else {
       statusBadge = `🔒 Supera ${unlockInfo.stageLabel}`;
     }
@@ -1156,13 +1336,21 @@ function renderCampUnits() {
 
     if (!isUnlocked) {
       if (unlockInfo.canPurchase && unlockInfo.cost > 0) {
+        const isBills = unlockInfo.currency === 'wolfilletes';
+        const balance = isBills ? saveData.wolfilletes : saveData.wolfichas;
+
         const buyBtn = document.createElement('button');
         buyBtn.className = 'btn btn-success';
-        buyBtn.textContent = `Reclutar (${unlockInfo.cost} ¢)`;
-        buyBtn.disabled = saveData.wolfichas < unlockInfo.cost;
+        buyBtn.textContent = `Reclutar (${unlockInfo.cost} ${unlockInfo.currencyLabel})`;
+        buyBtn.disabled = balance < unlockInfo.cost;
         buyBtn.onclick = () => {
-          if (saveData.wolfichas >= unlockInfo.cost) {
-            saveData.wolfichas -= unlockInfo.cost;
+          const curBal = isBills ? saveData.wolfilletes : saveData.wolfichas;
+          if (curBal >= unlockInfo.cost) {
+            if (isBills) {
+              saveData.wolfilletes -= unlockInfo.cost;
+            } else {
+              saveData.wolfichas -= unlockInfo.cost;
+            }
             saveData.unlockedAllies.push(unit.id);
             if (saveData.loadout.length < saveData.maxLoadoutSlots && !saveData.loadout.includes(unit.id)) {
               saveData.loadout.push(unit.id);
@@ -1310,6 +1498,7 @@ function startBattle(stageConfig) {
     allies: [],
     enemies: [],
     projectiles: [],
+    dashTrails: [],
     cooldowns,
     floatingTexts: []
   };
@@ -1409,6 +1598,10 @@ function createUnitInstance(def, stats, faction, startX) {
   const wallSkill = def.wallSkill || null;
   const initialCharge = wallSkill && wallSkill.startCharged ? wallSkill.everyAttacks - 1 : 0;
 
+  const daggerDashSkill = def.daggerDashSkill || null;
+  const initialDashCharge =
+    daggerDashSkill && daggerDashSkill.startCharged ? daggerDashSkill.everyAttacks - 1 : 0;
+
   return {
     instanceId: `${def.id}_${Math.random().toString(36).slice(2, 9)}`,
     ownerInstanceId: null,
@@ -1425,6 +1618,8 @@ function createUnitInstance(def, stats, faction, startX) {
     projectile: def.projectile || null,
     stunOnHit: def.stunOnHit || null,
     aoeStuds: def.aoeStuds || null,
+    daggerDashSkill,
+    attackCountSinceDash: initialDashCharge,
     immunities: {
       stun: Boolean(def.immunities?.stun),
       knockback: Boolean(def.immunities?.knockback || def.knockbackImmune),
@@ -1500,6 +1695,57 @@ function computeDamageToTarget(attacker, target, baseDamage) {
   return Math.max(1, Math.round(afterArmor * 10) / 10);
 }
 
+function performDaggerDash(unit, opposingUnits, opposingBase, opposingBaseX, isAlly) {
+  const skill = unit.daggerDashSkill;
+  if (!skill) return false;
+
+  const dir = isAlly ? 1 : -1;
+  const jumpPx = (skill.jumpStuds || 10) * STUD_TO_PX;
+  const startX = unit.x;
+
+  const minX = battle.allyBaseX + 16;
+  const maxX = battle.enemyBaseX - 16;
+  const landX = Math.max(minX, Math.min(maxX, startX + dir * jumpPx));
+  unit.x = landX;
+
+  battle.dashTrails.push({
+    x1: startX,
+    x2: landX,
+    y: unit.y - 16,
+    color: unit.color || '#8074E7',
+    life: 0.35
+  });
+
+  const hitRadiusPx = Math.max(26, (unit.range || 4) * STUD_TO_PX * 0.75);
+  let landedTarget = null;
+  let bestDist = Infinity;
+
+  for (const foe of opposingUnits) {
+    if (foe.hp <= 0) continue;
+    const distAtLanding = Math.abs(foe.x - landX);
+    if (distAtLanding <= hitRadiusPx && distAtLanding < bestDist) {
+      bestDist = distAtLanding;
+      landedTarget = foe;
+    }
+  }
+
+  const mult = skill.damageMultiplier || 3.0;
+  const rawDashDmg = unit.atk * mult;
+
+  if (landedTarget) {
+    const finalDmg = computeDamageToTarget(unit, landedTarget, rawDashDmg);
+    landedTarget.hp = Math.round((landedTarget.hp - finalDmg) * 10) / 10;
+    addFloatingText(landedTarget.x, landedTarget.y - 36, `⚡ -${finalDmg} (x3)`, '#C4B5FD', 1.0);
+  } else if (Math.abs(opposingBaseX - landX) <= hitRadiusPx + 14) {
+    opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - rawDashDmg) * 10) / 10);
+    addFloatingText(opposingBaseX, battle.laneY - 78, `⚡ -${rawDashDmg} (x3)`, '#C4B5FD', 1.0);
+  } else {
+    addFloatingText(landX, unit.y - 34, '⚡ Salto 10 studs', '#C4B5FD', 0.7);
+  }
+
+  return true;
+}
+
 function handleSpawns(dt) {
   const sp = battle.stage.spawns;
 
@@ -1566,6 +1812,8 @@ function tryConstructWall(builder) {
     projectile: null,
     stunOnHit: null,
     aoeStuds: null,
+    daggerDashSkill: null,
+    attackCountSinceDash: 0,
     immunities: { stun: true, knockback: true, freeze: true },
     knockbackImmune: true,
     knockbackOnHit: null,
@@ -1713,79 +1961,90 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
       if (unit.attackTimer <= 0) {
         let nextReload = unit.reload;
 
-        if (unit.projectile) {
-          launchProjectile(unit, target, opposingBase, opposingBaseX, isAlly);
-        } else {
-          const batCfg = unit.batFrenzyVsKnockbackImmune;
-          if (batCfg?.enabled && target && target.knockbackImmune) {
-            unit.frenzyTargetId = target.instanceId;
+        let didDaggerDash = false;
+        if (unit.daggerDashSkill) {
+          unit.attackCountSinceDash += 1;
+          if (unit.attackCountSinceDash >= unit.daggerDashSkill.everyAttacks) {
+            unit.attackCountSinceDash = 0;
+            didDaggerDash = performDaggerDash(unit, opposingUnits, opposingBase, opposingBaseX, isAlly);
           }
+        }
 
-          let frenzyTarget = null;
-          if (batCfg?.enabled && unit.frenzyTargetId) {
-            frenzyTarget =
-              opposingUnits.find((u) => u.instanceId === unit.frenzyTargetId && u.hp > 0) || null;
-            if (!frenzyTarget) {
-              unit.frenzyTargetId = null;
-            }
-          }
-
-          const inFrenzy = Boolean(frenzyTarget);
-          if (inFrenzy) {
-            nextReload = batCfg.frenzyReload ?? 0.5;
-          }
-
-          const rawDmg = unit.atk;
-          if (target) {
-            const finalDmg = computeDamageToTarget(unit, target, rawDmg);
-            target.hp = Math.round((target.hp - finalDmg) * 10) / 10;
-            addFloatingText(
-              target.x,
-              target.y - 30,
-              `-${finalDmg}`,
-              inFrenzy ? '#2dd4bf' : isAlly ? '#38bdf8' : '#f87171'
-            );
-
-            if (unit.stunOnHit?.enabled) {
-              applyStun(target, unit.stunOnHit.durationSeconds || 0.5);
+        if (!didDaggerDash) {
+          if (unit.projectile) {
+            launchProjectile(unit, target, opposingBase, opposingBaseX, isAlly);
+          } else {
+            const batCfg = unit.batFrenzyVsKnockbackImmune;
+            if (batCfg?.enabled && target && target.knockbackImmune) {
+              unit.frenzyTargetId = target.instanceId;
             }
 
-            if (unit.knockbackOnHit?.enabled) {
-              applyKnockback(target, isAlly, unit.knockbackOnHit.distancePx || 18);
+            let frenzyTarget = null;
+            if (batCfg?.enabled && unit.frenzyTargetId) {
+              frenzyTarget =
+                opposingUnits.find((u) => u.instanceId === unit.frenzyTargetId && u.hp > 0) || null;
+              if (!frenzyTarget) {
+                unit.frenzyTargetId = null;
+              }
             }
 
-            if (unit.aoeStuds) {
-              const halfSpanPx = ((unit.aoeStuds.width || 2) * STUD_TO_PX) * 0.5;
-              const splashMult = unit.aoeStuds.dmgMultiplier ?? 1.0;
+            const inFrenzy = Boolean(frenzyTarget);
+            if (inFrenzy) {
+              nextReload = batCfg.frenzyReload ?? 0.5;
+            }
 
-              for (const foe of opposingUnits) {
-                if (foe.hp <= 0 || foe.instanceId === target.instanceId) continue;
-                if (Math.abs(foe.x - target.x) <= halfSpanPx) {
-                  const splashDmg = computeDamageToTarget(unit, foe, rawDmg * splashMult);
-                  foe.hp = Math.round((foe.hp - splashDmg) * 10) / 10;
-                  addFloatingText(foe.x, foe.y - 24, `-${splashDmg} AoE`, '#fde047', 0.75);
-                  if (unit.stunOnHit?.enabled) {
-                    applyStun(foe, unit.stunOnHit.durationSeconds || 0.5);
+            const rawDmg = unit.atk;
+            if (target) {
+              const finalDmg = computeDamageToTarget(unit, target, rawDmg);
+              target.hp = Math.round((target.hp - finalDmg) * 10) / 10;
+              addFloatingText(
+                target.x,
+                target.y - 30,
+                `-${finalDmg}`,
+                inFrenzy ? '#2dd4bf' : isAlly ? '#38bdf8' : '#f87171'
+              );
+
+              if (unit.stunOnHit?.enabled) {
+                applyStun(target, unit.stunOnHit.durationSeconds || 0.5);
+              }
+
+              if (unit.knockbackOnHit?.enabled) {
+                applyKnockback(target, isAlly, unit.knockbackOnHit.distancePx || 18);
+              }
+
+              if (unit.aoeStuds) {
+                const halfSpanPx = ((unit.aoeStuds.width || 2) * STUD_TO_PX) * 0.5;
+                const splashMult = unit.aoeStuds.dmgMultiplier ?? 1.0;
+
+                for (const foe of opposingUnits) {
+                  if (foe.hp <= 0 || foe.instanceId === target.instanceId) continue;
+                  if (Math.abs(foe.x - target.x) <= halfSpanPx) {
+                    const splashDmg = computeDamageToTarget(unit, foe, rawDmg * splashMult);
+                    foe.hp = Math.round((foe.hp - splashDmg) * 10) / 10;
+                    addFloatingText(foe.x, foe.y - 24, `-${splashDmg} AoE`, '#fde047', 0.75);
+                    if (unit.stunOnHit?.enabled) {
+                      applyStun(foe, unit.stunOnHit.durationSeconds || 0.5);
+                    }
                   }
                 }
               }
-            }
 
-            if (inFrenzy) {
-              const aoeRadius = batCfg.aoeRadiusPx || 48;
-              const aoeDmgBase = Math.max(1, Math.round(rawDmg * (batCfg.aoeDamageMultiplier ?? 0.5)));
-              for (const foe of opposingUnits) {
-                if (foe.hp <= 0 || foe.instanceId === target.instanceId) continue;
-                if (Math.abs(foe.x - target.x) <= aoeRadius) {
-                  const splash = computeDamageToTarget(unit, foe, aoeDmgBase);
-                  foe.hp = Math.round((foe.hp - splash) * 10) / 10;
-                  addFloatingText(foe.x, foe.y - 24, `-${splash} AoE`, '#5eead4', 0.75);
+              if (inFrenzy) {
+                const aoeRadius = batCfg.aoeRadiusPx || 48;
+                const aoeDmgBase = Math.max(1, Math.round(rawDmg * (batCfg.aoeDamageMultiplier ?? 0.5)));
+                for (const foe of opposingUnits) {
+                  if (foe.hp <= 0 || foe.instanceId === target.instanceId) continue;
+                  if (Math.abs(foe.x - target.x) <= aoeRadius) {
+                    const splash = computeDamageToTarget(unit, foe, aoeDmgBase);
+                    foe.hp = Math.round((foe.hp - splash) * 10) / 10;
+                    addFloatingText(foe.x, foe.y - 24, `-${splash} AoE`, '#5eead4', 0.75);
+                  }
                 }
               }
+            } else {
+              opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - rawDmg) * 10) / 10);
+              addFloatingText(opposingBaseX, battle.laneY - 75, `-${rawDmg}`, '#fbbf24');
             }
-          } else {
-            opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - rawDmg) * 10) / 10);
-            addFloatingText(opposingBaseX, battle.laneY - 75, `-${rawDmg}`, '#fbbf24');
           }
         }
 
@@ -1864,6 +2123,19 @@ function renderBattle() {
 
   drawBase(battle.allyBaseX, ly, battle.allyBase, '#38bdf8', 'Base Aliada');
   drawBase(battle.enemyBaseX, ly, battle.enemyBase, '#ef4444', 'Base Enemiga');
+
+  battle.dashTrails.forEach((tr) => {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, tr.life / 0.35);
+    ctx.strokeStyle = tr.color;
+    ctx.lineWidth = 4;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(tr.x1, tr.y);
+    ctx.quadraticCurveTo((tr.x1 + tr.x2) / 2, tr.y - 28, tr.x2, tr.y);
+    ctx.stroke();
+    ctx.restore();
+  });
 
   battle.allies.forEach((u) => drawUnit(u, true));
   battle.enemies.forEach((u) => drawUnit(u, false));
@@ -2025,6 +2297,21 @@ function drawUnit(unit, isAlly) {
     ctx.stroke();
   }
 
+  if (unit.id === 'lobita_daga_agil') {
+    ctx.strokeStyle = '#E2E8F0';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(dir * 11, -10);
+    ctx.lineTo(dir * 20, -15);
+    ctx.stroke();
+    ctx.strokeStyle = '#4C1D95';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(dir * 9, -9);
+    ctx.lineTo(dir * 12, -11);
+    ctx.stroke();
+  }
+
   if (unit.id === 'lobito_resortero') {
     ctx.strokeStyle = '#92400e';
     ctx.lineWidth = 2.5;
@@ -2101,7 +2388,13 @@ function finishBattle(victory) {
       const bCount = st.firstClearExtras.wolfilletes || 0;
       saveData.normalWhistles += wCount;
       saveData.wolfilletes += bCount;
-      extraMsg += ` Además recibiste +${wCount} Silbato Normal y +${bCount} Wolfilletes.`;
+
+      const addedParts = [];
+      if (wCount > 0) addedParts.push(`+${wCount} Silbato${wCount === 1 ? '' : 's'} Normal${wCount === 1 ? '' : 'es'}`);
+      if (bCount > 0) addedParts.push(`+${bCount} Wolfilletes`);
+      if (addedParts.length > 0) {
+        extraMsg += ` Además recibiste ${addedParts.join(' y ')}.`;
+      }
 
       if (st.firstClearExtras.unlockFifthSlot && saveData.maxLoadoutSlots < 5) {
         saveData.maxLoadoutSlots = 5;
@@ -2116,6 +2409,8 @@ function finishBattle(victory) {
       extraMsg += ' ¡Ya puedes reclutar al Lobito Espadachín en el Campamento por 750 ¢!';
     } else if (st.shopUnlockAvailable === 'lobito_resortero' && !saveData.unlockedAllies.includes('lobito_resortero')) {
       extraMsg += ' ¡Ya puedes reclutar al Lobito Resortero en el Campamento por 1200 ¢!';
+    } else if (st.shopUnlockAvailable === 'lobita_daga_agil' && !saveData.unlockedAllies.includes('lobita_daga_agil')) {
+      extraMsg += ' ¡Ya puedes reclutar a Lobita Daga Ágil en el Campamento por 50 Wolfilletes!';
     }
 
     persistSave();
@@ -2170,6 +2465,11 @@ function battleLoop(now) {
 
   battle.allies = battle.allies.filter((u) => u.hp > 0);
   battle.enemies = battle.enemies.filter((u) => u.hp > 0);
+
+  battle.dashTrails.forEach((tr) => {
+    tr.life -= dt;
+  });
+  battle.dashTrails = battle.dashTrails.filter((tr) => tr.life > 0);
 
   battle.floatingTexts.forEach((ft) => {
     ft.y -= 24 * dt;
@@ -2228,6 +2528,7 @@ function initEvents() {
   document.getElementById('hub-open-map').onclick = () => showHubSubpanel('panel-map');
   document.getElementById('hub-open-camp').onclick = () => showHubSubpanel('panel-camp');
   document.getElementById('hub-open-shop').onclick = () => showHubSubpanel('panel-shop');
+  document.getElementById('hub-open-daily').onclick = () => openDailyRewardModal();
 
   document.getElementById('btn-use-whistle').onclick = () => useNormalWhistle();
 

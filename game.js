@@ -23,7 +23,7 @@ const STAGE_TRACKS = {
   },
   outside_the_woodhouse: {
     src: 'menu-ost/outside_the_woodhouse.mp3',
-    forcePlay: true
+    forcePlay: false
   },
   steelfang_battle1: {
     src: 'menu-ost/come_and_bite_hard_(steelfang_battle1).mp3',
@@ -47,6 +47,61 @@ const DAILY_REWARDS = [
   { day: 7, wolfilletes: 100, normalWhistles: 5 }
 ];
 
+const SHOP_CATALOG = {
+  strongerGenerator: {
+    id: 'strongerGenerator',
+    name: 'Generador Más Potente',
+    maxLevel: 5,
+    getCost: (lvl) => 350 + lvl * 300,
+    currency: 'wolfichas',
+    desc: 'Aumenta +3 de energía/s por nivel, pero sube +25 el incremento de coste de cada mejora de bolsa.'
+  },
+  bagCapacity: {
+    id: 'bagCapacity',
+    name: 'Capacidad de Bolsa',
+    maxLevel: 5,
+    getCost: (lvl) => 300 + lvl * 250,
+    currency: 'wolfichas',
+    desc: 'Aumenta +100 la capacidad máxima de energía de tu bolsa por nivel.'
+  },
+  budgetBoost: {
+    id: 'budgetBoost',
+    name: 'Impulso de Presupuesto',
+    maxLevel: 5,
+    getCost: (lvl) => 400 + lvl * 350,
+    currency: 'wolfichas',
+    desc: 'Suma +50 de energía inicial al empezar cada batalla por nivel.'
+  },
+  ballistaTower: {
+    id: 'ballistaTower',
+    name: 'Torreta Ballestera',
+    cost: 100,
+    currency: 'wolfilletes',
+    desc: 'Cada 30s hace 50 DMG a 3 enemigos al azar (1.er tiro prioriza a un jefe).'
+  },
+  investorGenerator: {
+    id: 'investorGenerator',
+    name: 'Generador Inversionista',
+    cost: 100,
+    currency: 'wolfilletes',
+    desc: 'Produce menos al principio (-4 energía/s base), pero permite hasta 10 niveles de bolsa en vez de 5.'
+  },
+  hammerTower: {
+    id: 'hammerTower',
+    name: 'Torreta Martillo',
+    cost: 250,
+    currency: 'wolfilletes',
+    desc: 'Cada 12s empuja 20 studs atrás y hace 300 DMG a enemigos a hasta 20 studs de tu base. Tiene x1.5 HP.'
+  },
+  nextGenGenerator: {
+    id: 'nextGenGenerator',
+    name: 'Generador De Última Generación',
+    cost: 250,
+    currency: 'wolfilletes',
+    desc: 'Genera x1.5 energía y llega a 7 niveles, pero el DCD entre invocaciones tarda +50%.'
+  }
+};
+
 const UNIT_PATHS = {
   allies: {
     lobito: 'units/allies/lobito.json',
@@ -57,7 +112,8 @@ const UNIT_PATHS = {
     lobito_vagabundo: 'units/allies/lobito_vagabundo.json',
     lobito_primitivo: 'units/allies/lobito_primitivo.json',
     lobita_daga_agil: 'units/allies/lobita_daga_agil.json',
-    lobito_katana: 'units/allies/lobito_katana.json'
+    lobito_katana: 'units/allies/lobito_katana.json',
+    lobito_dodgeball: 'units/allies/lobito_dodgeball.json'
   },
   enemies: {
     lobito: 'units/enemies/lobito.json',
@@ -251,6 +307,31 @@ const FALLBACK_UNITS = {
       level10: { hp: 360, atk: 45 },
       icons: { ...DEFAULT_STAT_ICONS },
       description: 'Espadachín veloz (Speed 6) de corte preciso (Rango 4, Reload 1s) y anti-Oscuros. Se habilita tras superar la Stage 10 por 100 Wolfilletes.'
+    },
+    lobito_dodgeball: {
+      id: 'lobito_dodgeball',
+      name: 'Lobito Dodgeball',
+      faction: 'ALLY',
+      color: '#FB7185',
+      unlockRequirement: {
+        stageCleared: '0-6',
+        currency: 'wolfichas',
+        cost: 2500
+      },
+      knockbackOnHit: {
+        enabled: true,
+        distancePx: 18
+      },
+      projectile: {
+        type: 'dodgeball',
+        speedPx: 440,
+        radius: 6,
+        color: '#FB7185'
+      },
+      stats: { hp: 80, atk: 20, armor: 0, resistance: 0, speed: 2, range: 15, reload: 3.0, dcd: 8.0, cost: 300 },
+      level10: { hp: 360, atk: 85 },
+      icons: { ...DEFAULT_STAT_ICONS },
+      description: 'Artillero de largo alcance (15) con pelotazos que aplican knockback. Se habilita tras superar la Stage 6 por 2500 Wolfichas.'
     }
   },
   enemies: {
@@ -599,9 +680,10 @@ const CHAPTER_0_STAGES = [
     stage: 6,
     name: 'Chaotic Celebration',
     arenaLengthStuds: 100,
-    description: 'Avalancha de 5 Cachorritos Traviesos, Resortero y el debut de Lobito Dodgeball (stats enemigos al 50%).',
+    description: 'Avalancha de 5 Cachorritos Traviesos, Resortero y el debut de Lobito Dodgeball. Habilita reclutarlo por 2500 ¢.',
     rewardCoins: 2800,
     replayCoins: 850,
+    shopUnlockAvailable: 'lobito_dodgeball',
     enemyMultiplier: 0.5,
     enemyBase: { hp: 650, maxHp: 650 },
     allyBase: { hp: 450, maxHp: 450 },
@@ -821,7 +903,17 @@ const CHAPTER_0_STAGES = [
   }
 ];
 
-const SAVE_KEY = 'battle_wolfies_save_v6';
+const SAVE_KEY = 'battle_wolfies_save_v7';
+
+const defaultShopUpgrades = () => ({
+  strongerGeneratorLevel: 0,
+  bagCapacityLevel: 0,
+  budgetBoostLevel: 0,
+  ballistaTower: false,
+  investorGenerator: false,
+  hammerTower: false,
+  nextGenGenerator: false
+});
 
 const defaultSave = () => ({
   wolfichas: 200,
@@ -839,8 +931,10 @@ const defaultSave = () => ({
     lobito_vagabundo: 1,
     lobito_primitivo: 1,
     lobita_daga_agil: 1,
-    lobito_katana: 1
+    lobito_katana: 1,
+    lobito_dodgeball: 1
   },
+  shopUpgrades: defaultShopUpgrades(),
   clearedStages: [],
   dailyStreak: 0,
   lastDailyClaimDate: null
@@ -873,7 +967,12 @@ function loadSave() {
         lobito_primitivo: 1,
         lobita_daga_agil: 1,
         lobito_katana: 1,
+        lobito_dodgeball: 1,
         ...(parsed.unitLevels || {})
+      },
+      shopUpgrades: {
+        ...defaultShopUpgrades(),
+        ...(parsed.shopUpgrades || {})
       },
       dailyStreak: Number.isFinite(parsed.dailyStreak) ? parsed.dailyStreak : 0,
       lastDailyClaimDate: parsed.lastDailyClaimDate || null
@@ -1484,7 +1583,7 @@ function useNormalWhistle() {
 }
 
 // =========================================================
-// PANTALLAS DEL HUB (MAPA Y CAMPAMENTO)
+// PANTALLAS DEL HUB (MAPA, CAMPAMENTO Y TIENDA)
 // =========================================================
 function showScreen(screenId) {
   document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
@@ -1496,7 +1595,112 @@ function showHubSubpanel(panelId) {
   document.getElementById(panelId).classList.add('active');
   if (panelId === 'panel-map') renderStagesList();
   if (panelId === 'panel-camp') renderCampUnits();
-  if (panelId === 'panel-shop') updateCurrencyUI();
+  if (panelId === 'panel-shop') {
+    updateCurrencyUI();
+    renderShopPanel();
+  }
+}
+
+function renderShopPanel() {
+  const container = document.getElementById('shop-upgrades-list');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const upg = saveData.shopUpgrades;
+
+  const entries = [
+    {
+      cfg: SHOP_CATALOG.strongerGenerator,
+      owned: false,
+      level: upg.strongerGeneratorLevel || 0,
+      onBuy: (cost) => {
+        saveData.wolfichas -= cost;
+        upg.strongerGeneratorLevel += 1;
+      }
+    },
+    {
+      cfg: SHOP_CATALOG.bagCapacity,
+      owned: false,
+      level: upg.bagCapacityLevel || 0,
+      onBuy: (cost) => {
+        saveData.wolfichas -= cost;
+        upg.bagCapacityLevel += 1;
+      }
+    },
+    {
+      cfg: SHOP_CATALOG.budgetBoost,
+      owned: false,
+      level: upg.budgetBoostLevel || 0,
+      onBuy: (cost) => {
+        saveData.wolfichas -= cost;
+        upg.budgetBoostLevel += 1;
+      }
+    },
+    {
+      cfg: SHOP_CATALOG.ballistaTower,
+      owned: Boolean(upg.ballistaTower),
+      onBuy: (cost) => {
+        saveData.wolfilletes -= cost;
+        upg.ballistaTower = true;
+      }
+    },
+    {
+      cfg: SHOP_CATALOG.investorGenerator,
+      owned: Boolean(upg.investorGenerator),
+      onBuy: (cost) => {
+        saveData.wolfilletes -= cost;
+        upg.investorGenerator = true;
+      }
+    },
+    {
+      cfg: SHOP_CATALOG.hammerTower,
+      owned: Boolean(upg.hammerTower),
+      onBuy: (cost) => {
+        saveData.wolfilletes -= cost;
+        upg.hammerTower = true;
+      }
+    },
+    {
+      cfg: SHOP_CATALOG.nextGenGenerator,
+      owned: Boolean(upg.nextGenGenerator),
+      onBuy: (cost) => {
+        saveData.wolfilletes -= cost;
+        upg.nextGenGenerator = true;
+      }
+    }
+  ];
+
+  entries.forEach(({ cfg, owned, level = 0, onBuy }) => {
+    const isLeveled = typeof cfg.maxLevel === 'number';
+    const maxed = isLeveled ? level >= cfg.maxLevel : owned;
+    const cost = isLeveled ? cfg.getCost(level) : cfg.cost;
+    const balance = cfg.currency === 'wolfilletes' ? saveData.wolfilletes : saveData.wolfichas;
+    const unitLabel = cfg.currency === 'wolfilletes' ? 'Wolfilletes' : '¢';
+
+    const card = document.createElement('div');
+    card.className = 'stage-card';
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>${cfg.name}${isLeveled ? ` (Nv.${level}/${cfg.maxLevel})` : ''}</strong>
+        <span>${maxed ? '✅ Adquirido' : `${cost} ${unitLabel}`}</span>
+      </div>
+      <p style="font-size:0.85rem;color:#94a3b8;">${cfg.desc}</p>
+    `;
+
+    const btn = document.createElement('button');
+    btn.className = maxed ? 'btn btn-secondary' : 'btn btn-success';
+    btn.textContent = maxed ? (isLeveled ? 'Nivel Máximo' : 'Comprado') : `Comprar (${cost} ${unitLabel})`;
+    btn.disabled = maxed || balance < cost;
+    btn.onclick = () => {
+      if (maxed || balance < cost) return;
+      onBuy(cost);
+      persistSave();
+      renderShopPanel();
+    };
+
+    card.appendChild(btn);
+    container.appendChild(card);
+  });
 }
 
 function renderStagesList() {
@@ -1530,6 +1734,8 @@ function renderStagesList() {
       extraRewardText += ' + <strong>Habilita Espadachín (750 ¢)</strong>';
     } else if (st.shopUnlockAvailable === 'lobito_resortero') {
       extraRewardText += ' + <strong>Habilita Resortero (1200 ¢)</strong>';
+    } else if (st.shopUnlockAvailable === 'lobito_dodgeball') {
+      extraRewardText += ' + <strong>Habilita Lobito Dodgeball (2500 ¢)</strong>';
     } else if (st.shopUnlockAvailable === 'lobita_daga_agil') {
       extraRewardText += ' + <strong>Habilita Lobita Daga Ágil (50 Wolfilletes)</strong>';
     } else if (st.shopUnlockAvailable === 'lobito_katana') {
@@ -1755,6 +1961,19 @@ function startBattle(stageConfig) {
   const allyBaseX = sideMargin;
   const enemyBaseX = logicalWidth - sideMargin;
 
+  const upg = saveData.shopUpgrades || {};
+  const maxWalletLevel = upg.investorGenerator ? 10 : upg.nextGenGenerator ? 7 : 5;
+  const startingEnergy = 60 + (upg.budgetBoostLevel || 0) * 50;
+  const baseMaxEnergy = 300 + (upg.bagCapacityLevel || 0) * 100;
+  const baseEnergyRate =
+    (14 + (upg.strongerGeneratorLevel || 0) * 3 - (upg.investorGenerator ? 4 : 0)) *
+    (upg.nextGenGenerator ? 1.5 : 1.0);
+  const walletCostStep = 40 + (upg.strongerGeneratorLevel || 0) * 25;
+  const deployCooldownMult = upg.nextGenGenerator ? 1.5 : 1.0;
+
+  const hammerBaseHp = 450;
+  const hammerMaxHp = hammerBaseHp * 1.5;
+
   const cooldowns = {};
   saveData.loadout.forEach((id) => {
     cooldowns[id] = 0;
@@ -1776,11 +1995,20 @@ function startBattle(stageConfig) {
     permanentlyTriggered: new Set(),
     loopTimer: 0,
     lastFrameTime: performance.now(),
-    energy: 60,
-    maxEnergy: 300,
-    energyRate: 14,
+    energy: startingEnergy,
+    maxEnergy: baseMaxEnergy,
+    energyRate: baseEnergyRate,
     walletLevel: 1,
+    maxWalletLevel,
     walletUpgradeCost: 50,
+    walletCostStep,
+    deployCooldownMult,
+    ballistaTimer: 30.0,
+    hammerTimer: 12.0,
+    hasBallistaTower: Boolean(upg.ballistaTower),
+    hammerTower: upg.hammerTower
+      ? { hp: hammerMaxHp, maxHp: hammerMaxHp, active: true }
+      : null,
     allyBase: { ...stageConfig.allyBase },
     enemyBase: { ...stageConfig.enemyBase },
     allies: [],
@@ -1811,6 +2039,7 @@ function buildDeployBar() {
     const unit = unitDB.allies[unitId];
     const lv = saveData.unitLevels[unitId] || 1;
     const stats = getAllyStatsAtLevel(unitId, lv);
+    const effectiveDcd = Math.round(stats.dcd * (battle?.deployCooldownMult || 1) * 10) / 10;
 
     const btn = document.createElement('button');
     btn.className = 'deploy-btn';
@@ -1821,7 +2050,7 @@ function buildDeployBar() {
         <strong>${unit.name}</strong>
       </div>
       <div style="font-size:0.82rem;color:#cbd5e1;margin-top:4px;">
-        Lv.${lv} • <strong>${stats.cost} ¢</strong> • DCD ${stats.dcd}s
+        Lv.${lv} • <strong>${stats.cost} ¢</strong> • DCD ${effectiveDcd}s
       </div>
       <div class="cooldown-bar" id="cd-bar-${unitId}"></div>
     `;
@@ -1840,7 +2069,7 @@ function deployAlly(unitId) {
   if (battle.energy < stats.cost) return;
 
   battle.energy -= stats.cost;
-  battle.cooldowns[unitId] = stats.dcd;
+  battle.cooldowns[unitId] = stats.dcd * (battle.deployCooldownMult || 1.0);
 
   const instance = createUnitInstance(baseDef, stats, 'ALLY', battle.allyBaseX + 30);
   battle.allies.push(instance);
@@ -2219,6 +2448,79 @@ function updateAirSlashes(dt) {
   }
 
   battle.airSlashes = battle.airSlashes.filter((s) => !s.done);
+}
+
+function updateShopTowers(dt) {
+  if (battle.hasBallistaTower) {
+    battle.ballistaTimer -= dt;
+    if (battle.ballistaTimer <= 0) {
+      battle.ballistaTimer = 30.0;
+      fireBallistaTower();
+    }
+  }
+
+  if (battle.hammerTower && battle.hammerTower.active && battle.hammerTower.hp > 0) {
+    battle.hammerTimer -= dt;
+    if (battle.hammerTimer <= 0) {
+      battle.hammerTimer = 12.0;
+      fireHammerTower();
+    }
+  }
+}
+
+function fireBallistaTower() {
+  const aliveEnemies = battle.enemies.filter((e) => e.hp > 0 && !e.isStructure);
+  if (!aliveEnemies.length) return;
+
+  const chosen = [];
+  const boss = aliveEnemies.find((e) => e.isBoss);
+  if (boss) {
+    chosen.push(boss);
+  }
+
+  const pool = aliveEnemies.filter((e) => !chosen.includes(e));
+  while (chosen.length < 3 && pool.length > 0) {
+    const idx = Math.floor(Math.random() * pool.length);
+    chosen.push(pool.splice(idx, 1)[0]);
+  }
+
+  chosen.forEach((foe) => {
+    foe.hp = Math.round((foe.hp - 50) * 10) / 10;
+    addFloatingText(foe.x, foe.y - 34, '🏹 -50', '#FDE047', 0.9);
+  });
+
+  addFloatingText(battle.allyBaseX + 12, battle.laneY - 115, '🏹 Ballesta (3 tiros)', '#FDE047', 1.0);
+}
+
+function fireHammerTower() {
+  const maxDistPx = 20 * STUD_TO_PX;
+  const pushPx = 20 * STUD_TO_PX;
+  let hitCount = 0;
+
+  for (const foe of battle.enemies) {
+    if (foe.hp <= 0 || foe.isStructure) continue;
+    const distFromAllyBase = foe.x - battle.allyBaseX;
+    if (distFromAllyBase <= maxDistPx) {
+      foe.hp = Math.round((foe.hp - 300) * 10) / 10;
+      if (!foe.knockbackImmune && !foe.immunities?.knockback) {
+        foe.x = Math.min(battle.enemyBaseX - 20, foe.x + pushPx);
+      }
+      addFloatingText(foe.x, foe.y - 38, '🔨 -300 + 20 studs', '#FB923C', 1.0);
+      hitCount += 1;
+    }
+  }
+
+  battle.blastZones.push({
+    x1: battle.allyBaseX,
+    x2: battle.allyBaseX + maxDistPx,
+    y: battle.laneY - 10,
+    color: '#F97316',
+    life: 0.4
+  });
+
+  if (hitCount > 0) {
+    setBattleLog(`¡Torreta Martillo golpea a ${hitCount} enemigo(s) cerca de la base!`);
+  }
 }
 
 function performDaggerDash(unit, opposingUnits, opposingBase, opposingBaseX, isAlly) {
@@ -2734,11 +3036,12 @@ function updateBattleHUD() {
     `Enemigos en campo: ${battle.enemies.length} / ${battle.stage.fieldLimits.maxEnemiesInField} • Arena: ${battle.studs} studs`;
 
   const upgBtn = document.getElementById('btn-upgrade-wallet');
-  if (battle.walletLevel >= 5) {
-    upgBtn.textContent = 'Bolsa MAX';
+  const maxWalletLv = battle.maxWalletLevel || 5;
+  if (battle.walletLevel >= maxWalletLv) {
+    upgBtn.textContent = `Bolsa MAX (Nv.${maxWalletLv})`;
     upgBtn.disabled = true;
   } else {
-    upgBtn.textContent = `Mejorar Bolsa (${battle.walletUpgradeCost} ¢)`;
+    upgBtn.textContent = `Mejorar Bolsa Nv.${battle.walletLevel + 1}/${maxWalletLv} (${battle.walletUpgradeCost} ¢)`;
     upgBtn.disabled = battle.energy < battle.walletUpgradeCost;
   }
 
@@ -2749,10 +3052,11 @@ function updateBattleHUD() {
 
     const lv = saveData.unitLevels[unitId] || 1;
     const stats = getAllyStatsAtLevel(unitId, lv);
+    const totalCd = stats.dcd * (battle.deployCooldownMult || 1.0);
     const cd = battle.cooldowns[unitId] || 0;
 
     btn.disabled = cd > 0 || battle.energy < stats.cost;
-    const pct = cd > 0 ? Math.min(100, (cd / stats.dcd) * 100) : 0;
+    const pct = cd > 0 && totalCd > 0 ? Math.min(100, (cd / totalCd) * 100) : 0;
     bar.style.width = `${pct}%`;
   });
 }
@@ -3149,6 +3453,8 @@ function finishBattle(victory) {
       extraMsg += ' ¡Ya puedes reclutar al Lobito Espadachín en el Campamento por 750 ¢!';
     } else if (st.shopUnlockAvailable === 'lobito_resortero' && !saveData.unlockedAllies.includes('lobito_resortero')) {
       extraMsg += ' ¡Ya puedes reclutar al Lobito Resortero en el Campamento por 1200 ¢!';
+    } else if (st.shopUnlockAvailable === 'lobito_dodgeball' && !saveData.unlockedAllies.includes('lobito_dodgeball')) {
+      extraMsg += ' ¡Ya puedes reclutar a Lobito Dodgeball en el Campamento por 2500 ¢!';
     } else if (st.shopUnlockAvailable === 'lobita_daga_agil' && !saveData.unlockedAllies.includes('lobita_daga_agil')) {
       extraMsg += ' ¡Ya puedes reclutar a Lobita Daga Ágil en el Campamento por 50 Wolfilletes!';
     } else if (st.shopUnlockAvailable === 'lobito_katana' && !saveData.unlockedAllies.includes('lobito_katana')) {
@@ -3201,6 +3507,7 @@ function battleLoop(now) {
 
   handleSpawns(dt);
   updateBurstQueue(dt);
+  updateShopTowers(dt);
 
   updateFactionUnits(battle.allies, battle.enemies, battle.enemyBase, battle.enemyBaseX, true, dt);
   updateFactionUnits(battle.enemies, battle.allies, battle.allyBase, battle.allyBaseX, false, dt);
@@ -3292,17 +3599,18 @@ function initEvents() {
     persistSave();
     renderStagesList();
     renderCampUnits();
+    renderShopPanel();
     showModal('Progreso reiniciado', 'Volviste al inicio del Chapter 0.');
   };
 
   document.getElementById('btn-upgrade-wallet').onclick = () => {
-    if (!battle || !battle.active || battle.walletLevel >= 5) return;
+    if (!battle || !battle.active || battle.walletLevel >= (battle.maxWalletLevel || 5)) return;
     if (battle.energy >= battle.walletUpgradeCost) {
       battle.energy -= battle.walletUpgradeCost;
       battle.walletLevel += 1;
       battle.maxEnergy += 120;
       battle.energyRate += 5;
-      battle.walletUpgradeCost += 40;
+      battle.walletUpgradeCost += battle.walletCostStep || 40;
     }
   };
 

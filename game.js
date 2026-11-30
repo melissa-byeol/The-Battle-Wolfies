@@ -64,7 +64,8 @@ const UNIT_PATHS = {
     lobito_dodgeball: 'units/enemies/lobito_dodgeball.json',
     lobita_daga_agil: 'units/enemies/lobita_daga_agil.json',
     lobito_katana: 'units/enemies/lobito_katana.json',
-    kitsunito_ninja: 'units/enemies/kitsunito_ninja.json'
+    kitsunito_ninja: 'units/enemies/kitsunito_ninja.json',
+    lobito_espadachin_dual: 'units/enemies/lobito_espadachin_dual.json'
   }
 };
 
@@ -383,6 +384,23 @@ const FALLBACK_UNITS = {
       },
       stats: { hp: 100, atk: 5, armor: 0, resistance: 0, speed: 6, range: 9, reload: 1.0 },
       icons: { ...DEFAULT_STAT_ICONS }
+    },
+    lobito_espadachin_dual: {
+      id: 'lobito_espadachin_dual',
+      name: 'Lobito Espadachín Dual',
+      faction: 'ENEMY',
+      enemyExclusive: true,
+      traits: [],
+      color: '#EC4899',
+      chapter0Multiplier: 0.5,
+      immunities: {
+        stun: true,
+        knockback: true,
+        freeze: false
+      },
+      knockbackImmune: true,
+      stats: { hp: 300, atk: 20, armor: 0, resistance: 0, speed: 2, range: 5, reload: 0.75 },
+      icons: { ...DEFAULT_STAT_ICONS }
     }
   }
 };
@@ -647,6 +665,55 @@ const CHAPTER_0_STAGES = [
         { at: 11.0, unitId: 'lobita_daga_agil', count: 1 },
         { at: 12.0, unitId: 'lobita_daga_agil', count: 1 },
         { at: 14.0, unitId: 'lobito_katana', count: 1 }
+      ]
+    }
+  },
+  {
+    chapter: 0,
+    stage: 9,
+    name: 'Last Sunset, Last Trial',
+    theme: 'last_sunset',
+    arenaLengthStuds: 150,
+    description: 'El sol cae sobre la pradera en una arena de 150 studs: 100% stats enemigos, hasta 20 en campo, regreso de Cachorritos Traviesos y el debut de Lobito Espadachín Dual.',
+    rewardCoins: 4500,
+    replayCoins: 1400,
+    enemyMultiplier: 1.0,
+    enemyBase: { hp: 1000, maxHp: 1000 },
+    allyBase: { hp: 600, maxHp: 600 },
+    fieldLimits: {
+      maxEnemiesInField: 20,
+      perUnitLimit: {}
+    },
+    spawns: {
+      mode: 'pattern',
+      loop: true,
+      cycleDuration: 30.0,
+      events: [
+        { at: 5.0, unitId: 'lobito_espadachin', count: 1 },
+        { at: 6.0, unitId: 'lobito_espadachin', count: 1 },
+        { at: 7.0, unitId: 'lobito_espadachin', count: 1 },
+        {
+          at: 9.0,
+          unitId: 'cachorrito_travieso',
+          count: 1,
+          logMsg: '¡Los Cachorritos Traviesos regresan en manada al atardecer!'
+        },
+        { at: 9.5, unitId: 'cachorrito_travieso', count: 1 },
+        { at: 10.0, unitId: 'cachorrito_travieso', count: 1 },
+        { at: 10.5, unitId: 'cachorrito_travieso', count: 1 },
+        { at: 11.0, unitId: 'cachorrito_travieso', count: 1 },
+        { at: 14.0, unitId: 'lobita_daga_agil', count: 1 },
+        { at: 16.0, unitId: 'lobita_daga_agil', count: 1 },
+        { at: 19.0, unitId: 'lobito_resortero', count: 1 },
+        { at: 20.0, unitId: 'lobito_resortero', count: 1 },
+        { at: 23.0, unitId: 'lobito_dodgeball', count: 1 },
+        { at: 24.0, unitId: 'lobito_dodgeball', count: 1 },
+        {
+          at: 30.0,
+          unitId: 'lobito_espadachin_dual',
+          count: 1,
+          logMsg: '¡Lobito Espadachín Dual entra en escena!'
+        }
       ]
     }
   }
@@ -1938,7 +2005,13 @@ function performDaggerDash(unit, opposingUnits, opposingBase, opposingBaseX, isA
     landedTarget.hp = Math.round((landedTarget.hp - finalDmg) * 10) / 10;
     addFloatingText(landedTarget.x, landedTarget.y - 36, `⚡ -${finalDmg} (x3)`, '#C4B5FD', 1.0);
     if (landedTarget.hp > 0 && landedTarget.lowHpBurstSkill && !landedTarget.hasTriggeredLowHpBurst) {
-      checkAndTriggerLowHpBurst(landedTarget, isAlly ? battle.allies : battle.enemies, isAlly ? battle.allyBase : battle.enemyBase, isAlly ? battle.allyBaseX : battle.enemyBaseX, !isAlly);
+      checkAndTriggerLowHpBurst(
+        landedTarget,
+        isAlly ? battle.allies : battle.enemies,
+        isAlly ? battle.allyBase : battle.enemyBase,
+        isAlly ? battle.allyBaseX : battle.enemyBaseX,
+        !isAlly
+      );
     }
   } else if (Math.abs(opposingBaseX - landX) <= hitRadiusPx + 14) {
     opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - rawDashDmg) * 10) / 10);
@@ -2403,12 +2476,18 @@ function renderBattle() {
   ctx.scale(z, z);
 
   const skyGrad = ctx.createLinearGradient(0, 0, 0, ly);
-  skyGrad.addColorStop(0, '#0ea5e9');
-  skyGrad.addColorStop(1, '#bae6fd');
+  if (battle.stage?.theme === 'last_sunset') {
+    skyGrad.addColorStop(0, '#312e81');
+    skyGrad.addColorStop(0.52, '#c2410c');
+    skyGrad.addColorStop(1, '#fbbf24');
+  } else {
+    skyGrad.addColorStop(0, '#0ea5e9');
+    skyGrad.addColorStop(1, '#bae6fd');
+  }
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, w, ly);
 
-  ctx.fillStyle = '#4ade80';
+  ctx.fillStyle = battle.stage?.theme === 'last_sunset' ? '#166534' : '#4ade80';
   ctx.beginPath();
   ctx.arc(w * 0.28, ly + 35, 190, Math.PI, 0);
   ctx.arc(w * 0.72, ly + 45, 240, Math.PI, 0);
@@ -2594,13 +2673,21 @@ function drawUnit(unit, isAlly) {
     ctx.stroke();
   }
 
-  if (unit.id === 'lobito_espadachin') {
+  if (unit.id === 'lobito_espadachin' || unit.id === 'lobito_espadachin_dual') {
     ctx.strokeStyle = '#f8fafc';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(dir * 10, -12);
     ctx.lineTo(dir * 24, -24);
     ctx.stroke();
+
+    if (unit.id === 'lobito_espadachin_dual') {
+      ctx.strokeStyle = '#f472b6';
+      ctx.beginPath();
+      ctx.moveTo(-dir * 10, -12);
+      ctx.lineTo(-dir * 24, -24);
+      ctx.stroke();
+    }
   }
 
   if (unit.id === 'lobito_katana') {

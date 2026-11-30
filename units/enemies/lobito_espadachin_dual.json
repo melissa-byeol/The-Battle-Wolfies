@@ -1,0 +1,33 @@
+{
+  "id": "lobito_espadachin_dual",
+  "name": "Lobito Espadachín Dual",
+  "faction": "ENEMY",
+  "enemyExclusive": true,
+  "traits": [],
+  "color": "#EC4899",
+  "chapter0Multiplier": 0.5,
+  "immunities": {
+    "stun": true,
+    "knockback": true,
+    "freeze": false
+  },
+  "knockbackImmune": true,
+  "stats": {
+    "hp": 300,
+    "atk": 20,
+    "armor": 0,
+    "resistance": 0,
+    "speed": 2,
+    "range": 5,
+    "reload": 0.75
+  },
+  "icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png"
+  }
+}

@@ -1,991 +1,14 @@
-const STAT_ICONS_DIR = 'stat-icons/';
+const { NORMAL_WHISTLE_POOL, DAILY_REWARDS, SHOP_CATALOG, CHAPTER_0_STAGES } = WolfiesCatalog;
+const { STAT_ICONS_DIR, DEFAULT_STAT_ICONS } = WolfiesUnits;
+const { playStageTrack, restoreMenuTrackIfEnabled } = WolfiesAudio;
 
-const DEFAULT_STAT_ICONS = {
-  hp: 'health-icon.png',
-  atk: 'damage-icon.png',
-  armor: 'armor-icon.png',
-  resistance: 'resistance-icon.png',
-  speed: 'speed-icon.png',
-  range: 'range-icon.png',
-  reload: 'reload-icon.png',
-  dcd: 'deploy-cooldown-icon.png',
-  cost: 'cost-icon.png'
-};
-
-const STAGE_TRACKS = {
-  menu: {
-    src: 'menu-ost/initiation_meadows_menu.mp3',
-    forcePlay: false
-  },
-  hardstage: {
-    src: 'menu-ost/initiation_meadows_hardstage.mp3',
-    forcePlay: true
-  },
-  outside_the_woodhouse: {
-    src: 'menu-ost/outside_the_woodhouse.mp3',
-    forcePlay: false
-  },
-  steelfang_battle1: {
-    src: 'menu-ost/come_and_bite_hard_(steelfang_battle1).mp3',
-    forcePlay: true
-  }
-};
-
-const NORMAL_WHISTLE_POOL = [
-  { unitId: 'lobito_vagabundo', weight: 60 },
-  { unitId: 'lobito_bateador', weight: 25 },
-  { unitId: 'lobito_primitivo', weight: 15 }
-];
-
-const DAILY_REWARDS = [
-  { day: 1, wolfilletes: 25, normalWhistles: 1 },
-  { day: 2, wolfilletes: 25, normalWhistles: 1 },
-  { day: 3, wolfilletes: 50, normalWhistles: 2 },
-  { day: 4, wolfilletes: 50, normalWhistles: 2 },
-  { day: 5, wolfilletes: 75, normalWhistles: 2 },
-  { day: 6, wolfilletes: 75, normalWhistles: 2 },
-  { day: 7, wolfilletes: 100, normalWhistles: 5 }
-];
-
-const SHOP_CATALOG = {
-  strongerGenerator: {
-    id: 'strongerGenerator',
-    name: 'Generador Más Potente',
-    maxLevel: 5,
-    getCost: (lvl) => 350 + lvl * 300,
-    currency: 'wolfichas',
-    desc: 'Aumenta +3 de energía/s por nivel, pero sube +25 el incremento de coste de cada mejora de bolsa.'
-  },
-  bagCapacity: {
-    id: 'bagCapacity',
-    name: 'Capacidad de Bolsa',
-    maxLevel: 5,
-    getCost: (lvl) => 300 + lvl * 250,
-    currency: 'wolfichas',
-    desc: 'Aumenta +100 la capacidad máxima de energía de tu bolsa por nivel.'
-  },
-  budgetBoost: {
-    id: 'budgetBoost',
-    name: 'Impulso de Presupuesto',
-    maxLevel: 5,
-    getCost: (lvl) => 400 + lvl * 350,
-    currency: 'wolfichas',
-    desc: 'Suma +50 de energía inicial al empezar cada batalla por nivel.'
-  },
-  ballistaTower: {
-    id: 'ballistaTower',
-    name: 'Torreta Ballestera',
-    cost: 100,
-    currency: 'wolfilletes',
-    desc: 'Cada 30s hace 50 DMG a 3 enemigos al azar (1.er tiro prioriza a un jefe).'
-  },
-  investorGenerator: {
-    id: 'investorGenerator',
-    name: 'Generador Inversionista',
-    cost: 100,
-    currency: 'wolfilletes',
-    desc: 'Produce menos al principio (-4 energía/s base), pero permite hasta 10 niveles de bolsa en vez de 5.'
-  },
-  hammerTower: {
-    id: 'hammerTower',
-    name: 'Torreta Martillo',
-    cost: 250,
-    currency: 'wolfilletes',
-    desc: 'Cada 12s empuja 20 studs atrás y hace 300 DMG a enemigos a hasta 20 studs de tu base. Tiene x1.5 HP.'
-  },
-  nextGenGenerator: {
-    id: 'nextGenGenerator',
-    name: 'Generador De Última Generación',
-    cost: 250,
-    currency: 'wolfilletes',
-    desc: 'Genera x1.5 energía y llega a 7 niveles, pero el DCD entre invocaciones tarda +50%.'
-  }
-};
-
-const UNIT_PATHS = {
-  allies: {
-    lobito: 'units/allies/lobito.json',
-    lobito_obrero: 'units/allies/lobito_obrero.json',
-    lobito_espadachin: 'units/allies/lobito_espadachin.json',
-    lobito_resortero: 'units/allies/lobito_resortero.json',
-    lobito_bateador: 'units/allies/lobito_bateador.json',
-    lobito_vagabundo: 'units/allies/lobito_vagabundo.json',
-    lobito_primitivo: 'units/allies/lobito_primitivo.json',
-    lobita_daga_agil: 'units/allies/lobita_daga_agil.json',
-    lobito_katana: 'units/allies/lobito_katana.json',
-    lobito_dodgeball: 'units/allies/lobito_dodgeball.json'
-  },
-  enemies: {
-    lobito: 'units/enemies/lobito.json',
-    lobito_obrero: 'units/enemies/lobito_obrero.json',
-    lobito_espadachin: 'units/enemies/lobito_espadachin.json',
-    lobito_resortero: 'units/enemies/lobito_resortero.json',
-    cachorrito_travieso: 'units/enemies/cachorrito_travieso.json',
-    lobito_dodgeball: 'units/enemies/lobito_dodgeball.json',
-    lobita_daga_agil: 'units/enemies/lobita_daga_agil.json',
-    lobito_katana: 'units/enemies/lobito_katana.json',
-    kitsunito_ninja: 'units/enemies/kitsunito_ninja.json',
-    lobito_espadachin_dual: 'units/enemies/lobito_espadachin_dual.json',
-    steelfang: 'units/enemies/steelfang.json'
-  }
-};
-
-const FALLBACK_UNITS = {
-  allies: {
-    lobito: {
-      id: 'lobito',
-      name: 'Lobito',
-      faction: 'ALLY',
-      color: '#FDFDFD',
-      stats: { hp: 50, atk: 10, armor: 0, resistance: 0, speed: 4, range: 3, reload: 2.0, dcd: 3.0, cost: 50 },
-      level10: { hp: 250, atk: 45 },
-      icons: { ...DEFAULT_STAT_ICONS },
-      description: 'Explorador ágil de la manada. Rápido, económico e ideal para presionar al Lobito Obrero.'
-    },
-    lobito_obrero: {
-      id: 'lobito_obrero',
-      name: 'Lobito Obrero',
-      faction: 'ALLY',
-      color: '#F59E0B',
-      unlockRequirement: { stageCleared: '0-2', cost: 0 },
-      stats: { hp: 30, atk: 4, armor: 0, resistance: 0, speed: 3, range: 4, reload: 4.0, dcd: 4.0, cost: 100 },
-      level10: { hp: 180, atk: 14 },
-      wallSkill: {
-        wallId: 'pared_concreto',
-        wallName: 'Pared de Concreto',
-        everyAttacks: 3,
-        startCharged: true,
-        hpMultiplier: 3,
-        durationSeconds: 11.0
-      },
-      icons: { ...DEFAULT_STAT_ICONS },
-      description: 'Construye una Pared de Concreto (x3 HP, 11s) cada 3 golpes. Arranca con la carga lista.'
-    },
-    lobito_espadachin: {
-      id: 'lobito_espadachin',
-      name: 'Lobito Espadachín',
-      faction: 'ALLY',
-      color: '#DE6294',
-      antiTraits: ['red'],
-      antiTraitBonus: {
-        dmgMultiplier: 1.5,
-        defenseMultiplier: 1.25
-      },
-      unlockRequirement: { stageCleared: '0-3', cost: 750 },
-      stats: { hp: 70, atk: 15, armor: 0, resistance: 0, speed: 4, range: 5, reload: 1.0, dcd: 5.0, cost: 150 },
-      level10: { hp: 310, atk: 55 },
-      icons: { ...DEFAULT_STAT_ICONS },
-      description: 'Duelista veloz anti-Rojos con alcance medio (5) y ataques cada 1s. Ideal para limpiar enjambres y enemigos Rojos.'
-    },
-    lobito_resortero: {
-      id: 'lobito_resortero',
-      name: 'Lobito Resortero',
-      faction: 'ALLY',
-      color: '#67C8F5',
-      unlockRequirement: { stageCleared: '0-4', cost: 1200 },
-      projectile: {
-        type: 'pelotita',
-        speedPx: 480,
-        radius: 4,
-        color: '#67C8F5'
-      },
-      stats: { hp: 40, atk: 8, armor: 0, resistance: 0, speed: 4, range: 12, reload: 0.5, dcd: 6.0, cost: 200 },
-      level10: { hp: 190, atk: 32 },
-      icons: { ...DEFAULT_STAT_ICONS },
-      description: 'Artillero de largo alcance (12). Lanza pelotitas cada 0.5s desde la retaguardia.'
-    },
-    lobito_bateador: {
-      id: 'lobito_bateador',
-      name: 'Lobito Bateador',
-      faction: 'ALLY',
-      rarity: 'Especial',
-      color: '#14B8A6',
-      unlockMethod: 'normal_whistle',
-      antiTraits: ['angel'],
-      antiTraitBonus: {
-        dmgMultiplier: 1.5,
-        defenseMultiplier: 1.25
-      },
-      knockbackImmune: true,
-      batFrenzyVsKnockbackImmune: {
-        enabled: true,
-        frenzyReload: 0.5,
-        aoeRadiusPx: 48,
-        aoeDamageMultiplier: 0.5
-      },
-      stats: { hp: 70, atk: 15, armor: 0, resistance: 0, speed: 4, range: 5, reload: 1.5, dcd: 9.0, cost: 300 },
-      level10: { hp: 320, atk: 65 },
-      icons: { ...DEFAULT_STAT_ICONS },
-      description: 'Bateador teal anti-ángeles e inmune al knockback. Contra enemigos inmunes acelera su recarga a 0.5s y golpea en área (x0.5 DMG) a los cercanos.'
-    },
-    lobito_vagabundo: {
-      id: 'lobito_vagabundo',
-      name: 'Lobito Vagabundo',
-      faction: 'ALLY',
-      rarity: 'Común',
-      color: '#DEDBD8',
-      spotsColor: '#59514C',
-      scale: 0.78,
-      antiTraits: ['zombie'],
-      antiZombieMode: 'normal_damage_no_revive',
-      cannotBecomeZombie: true,
-      stats: { hp: 30, atk: 5, armor: 0, resistance: -0.2, speed: 6, range: 2, reload: 0.75, dcd: 1.5, cost: 30 },
-      level10: { hp: 135, atk: 20 },
-      icons: { ...DEFAULT_STAT_ICONS },
-      description: 'Común anti-zombis: recibe daño normal de zombis y no revive como zombi, pero tiene -20% Resistance, Rango 2 y tamaño intermedio.'
-    },
-    lobito_primitivo: {
-      id: 'lobito_primitivo',
-      name: 'Lobito Primitivo',
-      faction: 'ALLY',
-      rarity: 'Especial',
-      color: '#DFE3D3',
-      scale: 1.5,
-      walkStyle: 'gorilla',
-      antiTraits: ['red'],
-      antiTraitBonus: {
-        dmgMultiplier: 1.5,
-        defenseMultiplier: 1.25
-      },
-      stunOnHit: {
-        enabled: true,
-        durationSeconds: 0.5
-      },
-      aoeStuds: {
-        width: 2,
-        height: 2,
-        dmgMultiplier: 1.0
-      },
-      immunities: {
-        stun: true,
-        knockback: true,
-        freeze: true
-      },
-      knockbackImmune: true,
-      stats: { hp: 120, atk: 15, armor: 10, resistance: 0, speed: 9, range: 4, reload: 3.0, dcd: 15.0, cost: 540 },
-      level10: { hp: 540, atk: 60 },
-      icons: { ...DEFAULT_STAT_ICONS },
-      description: 'Tamaño x1.5, caminata tipo gorila, anti-Rojos (outline rojo), AoE de 2x2 studs que stunea 0.5s e inmune a stun, knockback y freeze.'
-    },
-    lobita_daga_agil: {
-      id: 'lobita_daga_agil',
-      name: 'Lobita Daga Ágil',
-      faction: 'ALLY',
-      color: '#8074E7',
-      unlockRequirement: {
-        stageCleared: '0-7',
-        currency: 'wolfilletes',
-        cost: 50
-      },
-      daggerDashSkill: {
-        everyAttacks: 10,
-        startCharged: true,
-        jumpStuds: 10,
-        damageMultiplier: 3.0
-      },
-      stats: { hp: 40, atk: 10, armor: 0, resistance: 0, speed: 5, range: 4, reload: 1.0, dcd: 5.0, cost: 180 },
-      level10: { hp: 185, atk: 42 },
-      icons: { ...DEFAULT_STAT_ICONS },
-      description: 'Al atacar por primera vez y cada 10 golpes, salta 10 studs adelante e impacta con x3 DMG si hay un enemigo en el aterrizaje.'
-    },
-    lobito_katana: {
-      id: 'lobito_katana',
-      name: 'Lobito Katana',
-      faction: 'ALLY',
-      color: '#F43F5E',
-      antiTraits: ['dark'],
-      antiTraitBonus: {
-        dmgMultiplier: 1.5,
-        defenseMultiplier: 1.25
-      },
-      unlockRequirement: {
-        stageCleared: '0-10',
-        currency: 'wolfilletes',
-        cost: 100
-      },
-      stats: { hp: 80, atk: 10, armor: 0, resistance: 0, speed: 6, range: 4, reload: 1.0, dcd: 7.0, cost: 240 },
-      level10: { hp: 360, atk: 45 },
-      icons: { ...DEFAULT_STAT_ICONS },
-      description: 'Espadachín veloz (Speed 6) de corte preciso (Rango 4, Reload 1s) y anti-Oscuros. Se habilita tras superar la Stage 10 por 100 Wolfilletes.'
-    },
-    lobito_dodgeball: {
-      id: 'lobito_dodgeball',
-      name: 'Lobito Dodgeball',
-      faction: 'ALLY',
-      color: '#FB7185',
-      unlockRequirement: {
-        stageCleared: '0-6',
-        currency: 'wolfichas',
-        cost: 2500
-      },
-      knockbackOnHit: {
-        enabled: true,
-        distancePx: 18
-      },
-      projectile: {
-        type: 'dodgeball',
-        speedPx: 440,
-        radius: 6,
-        color: '#FB7185'
-      },
-      stats: { hp: 80, atk: 20, armor: 0, resistance: 0, speed: 2, range: 15, reload: 3.0, dcd: 8.0, cost: 300 },
-      level10: { hp: 360, atk: 85 },
-      icons: { ...DEFAULT_STAT_ICONS },
-      description: 'Artillero de largo alcance (15) con pelotazos que aplican knockback. Se habilita tras superar la Stage 6 por 2500 Wolfichas.'
-    }
-  },
-  enemies: {
-    lobito: {
-      id: 'lobito',
-      name: 'Lobito',
-      faction: 'ENEMY',
-      traits: [],
-      color: '#E2E8F0',
-      chapter0Multiplier: 0.5,
-      stats: { hp: 50, atk: 10, armor: 0, resistance: 0, speed: 4, range: 3, reload: 2.0, dcd: 3.0, cost: 50 },
-      icons: { ...DEFAULT_STAT_ICONS }
-    },
-    lobito_obrero: {
-      id: 'lobito_obrero',
-      name: 'Lobito Obrero',
-      faction: 'ENEMY',
-      traits: [],
-      color: '#F59E0B',
-      chapter0Multiplier: 0.5,
-      stats: { hp: 30, atk: 4, armor: 0, resistance: 0, speed: 3, range: 4, reload: 4.0, dcd: 4.0, cost: 100 },
-      wallSkill: {
-        wallId: 'pared_concreto',
-        wallName: 'Pared de Concreto',
-        everyAttacks: 3,
-        startCharged: true,
-        hpMultiplier: 3,
-        durationSeconds: 11.0
-      },
-      icons: { ...DEFAULT_STAT_ICONS }
-    },
-    lobito_espadachin: {
-      id: 'lobito_espadachin',
-      name: 'Lobito Espadachín',
-      faction: 'ENEMY',
-      traits: [],
-      color: '#DE6294',
-      chapter0Multiplier: 0.5,
-      stats: { hp: 70, atk: 15, armor: 0, resistance: 0, speed: 4, range: 5, reload: 1.0, dcd: 5.0, cost: 150 },
-      icons: { ...DEFAULT_STAT_ICONS }
-    },
-    lobito_resortero: {
-      id: 'lobito_resortero',
-      name: 'Lobito Resortero',
-      faction: 'ENEMY',
-      traits: [],
-      color: '#67C8F5',
-      chapter0Multiplier: 0.5,
-      projectile: {
-        type: 'pelotita',
-        speedPx: 480,
-        radius: 4,
-        color: '#67C8F5'
-      },
-      stats: { hp: 40, atk: 8, armor: 0, resistance: 0, speed: 4, range: 12, reload: 0.5, dcd: 6.0, cost: 200 },
-      icons: { ...DEFAULT_STAT_ICONS }
-    },
-    cachorrito_travieso: {
-      id: 'cachorrito_travieso',
-      name: 'Cachorrito Travieso',
-      faction: 'ENEMY',
-      traits: [],
-      color: '#FFF7F0',
-      scale: 0.68,
-      chapter0Multiplier: 0.5,
-      stats: { hp: 20, atk: 4, armor: 0, resistance: 0, speed: 8, range: 2, reload: 0.4, dcd: 1.0, cost: 20 },
-      icons: { ...DEFAULT_STAT_ICONS }
-    },
-    lobito_dodgeball: {
-      id: 'lobito_dodgeball',
-      name: 'Lobito Dodgeball',
-      faction: 'ENEMY',
-      traits: [],
-      color: '#FB7185',
-      chapter0Multiplier: 0.5,
-      knockbackOnHit: {
-        enabled: true,
-        distancePx: 18
-      },
-      projectile: {
-        type: 'dodgeball',
-        speedPx: 440,
-        radius: 6,
-        color: '#FB7185'
-      },
-      stats: { hp: 80, atk: 20, armor: 0, resistance: 0, speed: 2, range: 15, reload: 3.0, dcd: 8.0, cost: 300 },
-      icons: { ...DEFAULT_STAT_ICONS }
-    },
-    lobita_daga_agil: {
-      id: 'lobita_daga_agil',
-      name: 'Lobita Daga Ágil',
-      faction: 'ENEMY',
-      traits: [],
-      color: '#8074E7',
-      chapter0Multiplier: 0.5,
-      daggerDashSkill: {
-        everyAttacks: 10,
-        startCharged: true,
-        jumpStuds: 10,
-        damageMultiplier: 3.0
-      },
-      stats: { hp: 40, atk: 10, armor: 0, resistance: 0, speed: 5, range: 4, reload: 1.0, dcd: 5.0, cost: 180 },
-      icons: { ...DEFAULT_STAT_ICONS }
-    },
-    lobito_katana: {
-      id: 'lobito_katana',
-      name: 'Lobito Katana',
-      faction: 'ENEMY',
-      traits: [],
-      color: '#F43F5E',
-      chapter0Multiplier: 0.5,
-      stats: { hp: 80, atk: 10, armor: 0, resistance: 0, speed: 6, range: 4, reload: 1.0, dcd: 7.0, cost: 240 },
-      icons: { ...DEFAULT_STAT_ICONS }
-    },
-    kitsunito_ninja: {
-      id: 'kitsunito_ninja',
-      name: 'Kitsunito Ninja',
-      faction: 'ENEMY',
-      traits: ['red'],
-      color: '#EF4444',
-      chapter0Multiplier: 0.5,
-      projectile: {
-        type: 'shuriken',
-        speedPx: 520,
-        radius: 5,
-        color: '#F87171',
-        burstCount: 3,
-        burstInterval: 0.1
-      },
-      lowHpBurstSkill: {
-        hpThresholdRatio: 0.5,
-        atkMultiplier: 1.5,
-        blastForwardStuds: 5,
-        blastBackwardStuds: 5,
-        blastDamageMultiplier: 3.0
-      },
-      stats: { hp: 100, atk: 5, armor: 0, resistance: 0, speed: 6, range: 9, reload: 1.0 },
-      icons: { ...DEFAULT_STAT_ICONS }
-    },
-    lobito_espadachin_dual: {
-      id: 'lobito_espadachin_dual',
-      name: 'Lobito Espadachín Dual',
-      faction: 'ENEMY',
-      enemyExclusive: true,
-      traits: [],
-      color: '#EC4899',
-      chapter0Multiplier: 0.5,
-      immunities: {
-        stun: true,
-        knockback: true,
-        freeze: false
-      },
-      knockbackImmune: true,
-      stats: { hp: 300, atk: 20, armor: 0, resistance: 0, speed: 2, range: 5, reload: 0.75 },
-      icons: { ...DEFAULT_STAT_ICONS }
-    },
-    steelfang: {
-      id: 'steelfang',
-      name: 'Steelfang',
-      faction: 'ENEMY',
-      isBoss: true,
-      traits: [],
-      color: '#64748B',
-      scale: 1.35,
-      chapter0Multiplier: 1.0,
-      immunities: {
-        stun: true,
-        knockback: true,
-        freeze: false
-      },
-      knockbackImmune: true,
-      steelfangKit: {
-        restSeconds: 5.0,
-        backflipStuds: 10,
-        airSlashTravelStuds: 30,
-        airSlashDamageMultiplier: 0.45,
-        airSlashKnockbackStuds: 4,
-        enrageHpThresholdRatio: 0.2,
-        enrageReload: 0.5,
-        enrageRestSeconds: 2.0,
-        enrageSummons: [
-          { unitId: 'lobito_espadachin_dual', count: 2 },
-          { unitId: 'kitsunito_ninja', count: 2 }
-        ]
-      },
-      stats: { hp: 1000, atk: 50, armor: 0, resistance: 0, speed: 2, range: 5, reload: 1.0 },
-      icons: { ...DEFAULT_STAT_ICONS }
-    }
-  }
-};
-
-const CHAPTER_0_STAGES = [
-  {
-    chapter: 0,
-    stage: 1,
-    name: 'Hello World',
-    arenaLengthStuds: 40,
-    description: 'Tu primera escaramuza en Initiation Meadows. Límite de 3 enemigos.',
-    rewardCoins: 1000,
-    replayCoins: 300,
-    enemyMultiplier: 0.5,
-    enemyBase: { hp: 250, maxHp: 250 },
-    allyBase: { hp: 250, maxHp: 250 },
-    fieldLimits: {
-      maxEnemiesInField: 3,
-      perUnitLimit: {}
-    },
-    spawns: {
-      mode: 'loop',
-      interval: 5.0,
-      unitId: 'lobito'
-    }
-  },
-  {
-    chapter: 0,
-    stage: 2,
-    name: 'Concrete Paws',
-    arenaLengthStuds: 50,
-    description: '5 Lobitos + 1 Lobito Obrero + su Pared de Concreto ocupan exactamente los 7 cupos.',
-    rewardCoins: 1500,
-    replayCoins: 450,
-    unlockReward: 'lobito_obrero',
-    enemyMultiplier: 0.5,
-    enemyBase: { hp: 350, maxHp: 350 },
-    allyBase: { hp: 300, maxHp: 300 },
-    fieldLimits: {
-      maxEnemiesInField: 7,
-      perUnitLimit: {
-        lobito: 5,
-        lobito_obrero: 1
-      }
-    },
-    spawns: {
-      mode: 'pattern',
-      loop: true,
-      cycleDuration: 12.0,
-      events: [
-        { at: 4.0, unitId: 'lobito', count: 1 },
-        { at: 8.0, unitId: 'lobito', count: 1 },
-        { at: 12.0, unitId: 'lobito_obrero', count: 1 }
-      ]
-    }
-  },
-  {
-    chapter: 0,
-    stage: 3,
-    name: 'Sharp Claws',
-    arenaLengthStuds: 60,
-    description: 'Cuidado con el Lobito Espadachín (rango 5, recarga 1s). Al ganar podrás reclutarlo por 750 ¢.',
-    rewardCoins: 2000,
-    replayCoins: 600,
-    shopUnlockAvailable: 'lobito_espadachin',
-    enemyMultiplier: 0.5,
-    enemyBase: { hp: 450, maxHp: 450 },
-    allyBase: { hp: 350, maxHp: 350 },
-    fieldLimits: {
-      maxEnemiesInField: 6,
-      perUnitLimit: {
-        lobito_espadachin: 1
-      }
-    },
-    spawns: {
-      mode: 'pattern',
-      loop: true,
-      cycleDuration: 12.0,
-      events: [
-        { at: 4.0, unitId: 'lobito', count: 1 },
-        { at: 8.0, unitId: 'lobito', count: 1 },
-        { at: 12.0, unitId: 'lobito_espadachin', count: 1 }
-      ]
-    }
-  },
-  {
-    chapter: 0,
-    stage: 4,
-    name: 'Playful Rush',
-    arenaLengthStuds: 80,
-    description: 'Enjambre veloz de Cachorritos Traviesos y Lobitos Resorteros. Habilita Lobito Resortero (1200 ¢).',
-    rewardCoins: 2500,
-    replayCoins: 750,
-    shopUnlockAvailable: 'lobito_resortero',
-    enemyMultiplier: 0.5,
-    enemyBase: { hp: 550, maxHp: 550 },
-    allyBase: { hp: 400, maxHp: 400 },
-    fieldLimits: {
-      maxEnemiesInField: 10,
-      perUnitLimit: {
-        lobito_resortero: 2,
-        lobito: 2
-      }
-    },
-    spawns: {
-      mode: 'pattern',
-      loop: true,
-      cycleDuration: 12.0,
-      events: [
-        { at: 4.0, unitId: 'lobito', count: 1 },
-        { at: 6.5, unitId: 'cachorrito_travieso', count: 1 },
-        { at: 7.0, unitId: 'cachorrito_travieso', count: 1 },
-        {
-          at: 9.0,
-          unitId: 'cachorrito_travieso',
-          count: 1,
-          shout: 'Hey, esperenme',
-          logMsg: 'Cachorrito Travieso: "¡Hey, esperenme!"'
-        },
-        { at: 12.0, unitId: 'lobito_resortero', count: 1 }
-      ]
-    }
-  },
-  {
-    chapter: 0,
-    stage: 5,
-    name: 'Four Of A Kind',
-    arenaLengthStuds: 120,
-    description: '¡Alerta del Lobito Oficial! Enemigos al 100% de stats base en una arena larga de 120 studs.',
-    rewardCoins: 5000,
-    replayCoins: 1500,
-    firstClearExtras: {
-      normalWhistles: 1,
-      wolfilletes: 50,
-      unlockFifthSlot: true
-    },
-    trackKey: 'hardstage',
-    enemyMultiplier: 1.0,
-    enemyBase: { hp: 750, maxHp: 750 },
-    allyBase: { hp: 500, maxHp: 500 },
-    fieldLimits: {
-      maxEnemiesInField: 6,
-      perUnitLimit: {}
-    },
-    spawns: {
-      mode: 'pattern',
-      loop: true,
-      cycleDuration: 11.5,
-      events: [
-        { at: 4.0, unitId: 'lobito', count: 1 },
-        { at: 6.5, unitId: 'lobito_obrero', count: 1 },
-        { at: 9.0, unitId: 'lobito_espadachin', count: 1 },
-        { at: 11.5, unitId: 'lobito_resortero', count: 1 }
-      ]
-    }
-  },
-  {
-    chapter: 0,
-    stage: 6,
-    name: 'Chaotic Celebration',
-    arenaLengthStuds: 100,
-    description: 'Avalancha de 5 Cachorritos Traviesos, Resortero y el debut de Lobito Dodgeball. Habilita reclutarlo por 2500 ¢.',
-    rewardCoins: 2800,
-    replayCoins: 850,
-    shopUnlockAvailable: 'lobito_dodgeball',
-    enemyMultiplier: 0.5,
-    enemyBase: { hp: 650, maxHp: 650 },
-    allyBase: { hp: 450, maxHp: 450 },
-    fieldLimits: {
-      maxEnemiesInField: 12,
-      perUnitLimit: {
-        lobito_dodgeball: 1
-      }
-    },
-    spawns: {
-      mode: 'pattern',
-      loop: true,
-      cycleDuration: 12.0,
-      events: [
-        { at: 3.0, unitId: 'cachorrito_travieso', count: 1 },
-        { at: 3.2, unitId: 'cachorrito_travieso', count: 1 },
-        { at: 3.4, unitId: 'cachorrito_travieso', count: 1 },
-        { at: 3.6, unitId: 'cachorrito_travieso', count: 1 },
-        { at: 3.8, unitId: 'cachorrito_travieso', count: 1 },
-        { at: 4.0, unitId: 'lobito_resortero', count: 1 },
-        { at: 4.5, unitId: 'lobito_dodgeball', count: 1 }
-      ]
-    }
-  },
-  {
-    chapter: 0,
-    stage: 7,
-    name: 'Knives & Swords',
-    arenaLengthStuds: 100,
-    description: 'Duelo de filos: Lobitos Espadachines y el debut de Lobita Daga Ágil. Habilita reclutarla por 50 Wolfilletes.',
-    rewardCoins: 3200,
-    replayCoins: 950,
-    firstClearExtras: {
-      normalWhistles: 1
-    },
-    shopUnlockAvailable: 'lobita_daga_agil',
-    enemyMultiplier: 0.5,
-    enemyBase: { hp: 720, maxHp: 720 },
-    allyBase: { hp: 500, maxHp: 500 },
-    fieldLimits: {
-      maxEnemiesInField: 12,
-      perUnitLimit: {
-        lobito_espadachin: 5
-      }
-    },
-    spawns: {
-      mode: 'pattern',
-      loop: true,
-      cycleDuration: 22.0,
-      events: [
-        { at: 4.0, unitId: 'lobito', count: 1 },
-        { at: 8.0, unitId: 'lobito_espadachin', count: 1 },
-        {
-          at: 10.0,
-          unitId: 'lobita_daga_agil',
-          count: 1,
-          logMsg: '¡Lobita Daga Ágil irrumpe en el escenario!'
-        },
-        { at: 13.0, unitId: 'lobito_espadachin', count: 1 },
-        { at: 15.0, unitId: 'lobito_espadachin', count: 1 },
-        { at: 19.0, unitId: 'lobito', count: 1 },
-        { at: 22.0, unitId: 'lobita_daga_agil', count: 1 }
-      ]
-    }
-  },
-  {
-    chapter: 0,
-    stage: 8,
-    name: 'Slashmania',
-    arenaLengthStuds: 120,
-    description: '¡Tormenta de hojas y el debut del primer enemigo Rojo: Kitsunito Ninja! Enemigos al 80% de stats base.',
-    rewardCoins: 3800,
-    replayCoins: 1150,
-    enemyMultiplier: 0.8,
-    enemyBase: { hp: 850, maxHp: 850 },
-    allyBase: { hp: 550, maxHp: 550 },
-    fieldLimits: {
-      maxEnemiesInField: 15,
-      perUnitLimit: {
-        kitsunito_ninja: 2,
-        lobito_espadachin: 4
-      }
-    },
-    spawns: {
-      mode: 'pattern',
-      loop: true,
-      cycleDuration: 14.0,
-      events: [
-        { at: 3.0, unitId: 'lobito_katana', count: 1 },
-        { at: 5.0, unitId: 'lobito_espadachin', count: 1 },
-        { at: 6.0, unitId: 'lobito_espadachin', count: 1 },
-        {
-          at: 9.0,
-          unitId: 'kitsunito_ninja',
-          count: 1,
-          logMsg: '¡Kitsunito Ninja (Rojo) entra en escena!'
-        },
-        { at: 11.0, unitId: 'lobita_daga_agil', count: 1 },
-        { at: 12.0, unitId: 'lobita_daga_agil', count: 1 },
-        { at: 14.0, unitId: 'lobito_katana', count: 1 }
-      ]
-    }
-  },
-  {
-    chapter: 0,
-    stage: 9,
-    name: 'Last Sunset, Last Trial',
-    theme: 'last_sunset',
-    trackKey: 'outside_the_woodhouse',
-    arenaLengthStuds: 150,
-    description: 'El sol cae sobre la pradera en una arena de 150 studs: 100% stats enemigos, hasta 20 en campo, regreso de Cachorritos Traviesos y el debut de Lobito Espadachín Dual.',
-    rewardCoins: 4500,
-    replayCoins: 1400,
-    enemyMultiplier: 1.0,
-    enemyBase: { hp: 1000, maxHp: 1000 },
-    allyBase: { hp: 600, maxHp: 600 },
-    fieldLimits: {
-      maxEnemiesInField: 20,
-      perUnitLimit: {}
-    },
-    spawns: {
-      mode: 'pattern',
-      loop: true,
-      cycleDuration: 30.0,
-      events: [
-        { at: 5.0, unitId: 'lobito_espadachin', count: 1 },
-        { at: 6.0, unitId: 'lobito_espadachin', count: 1 },
-        { at: 7.0, unitId: 'lobito_espadachin', count: 1 },
-        {
-          at: 9.0,
-          unitId: 'cachorrito_travieso',
-          count: 1,
-          logMsg: '¡Los Cachorritos Traviesos regresan en manada al atardecer!'
-        },
-        { at: 9.5, unitId: 'cachorrito_travieso', count: 1 },
-        { at: 10.0, unitId: 'cachorrito_travieso', count: 1 },
-        { at: 10.5, unitId: 'cachorrito_travieso', count: 1 },
-        { at: 11.0, unitId: 'cachorrito_travieso', count: 1 },
-        { at: 14.0, unitId: 'lobita_daga_agil', count: 1 },
-        { at: 16.0, unitId: 'lobita_daga_agil', count: 1 },
-        { at: 19.0, unitId: 'lobito_resortero', count: 1 },
-        { at: 20.0, unitId: 'lobito_resortero', count: 1 },
-        { at: 23.0, unitId: 'lobito_dodgeball', count: 1 },
-        { at: 24.0, unitId: 'lobito_dodgeball', count: 1 },
-        {
-          at: 30.0,
-          unitId: 'lobito_espadachin_dual',
-          count: 1,
-          logMsg: '¡Lobito Espadachín Dual entra en escena!'
-        }
-      ]
-    }
-  },
-  {
-    chapter: 0,
-    stage: 10,
-    name: 'Initiation Woodhouse',
-    theme: 'initiation_woodhouse',
-    trackKey: 'steelfang_battle1',
-    arenaLengthStuds: 160,
-    description: '¡Batalla final del Chapter 0 en el dojo de Initiation Woodhouse! Steelfang lidera al 125% de stats y al 20% HP convoca refuerzos rompiendo el límite.',
-    rewardCoins: 6500,
-    replayCoins: 2000,
-    firstClearExtras: {
-      normalWhistles: 2,
-      wolfilletes: 100
-    },
-    shopUnlockAvailable: 'lobito_katana',
-    enemyMultiplier: 1.25,
-    enemyBase: { hp: 1500, maxHp: 1500 },
-    allyBase: { hp: 700, maxHp: 700 },
-    fieldLimits: {
-      maxEnemiesInField: 18,
-      perUnitLimit: {
-        steelfang: 1,
-        lobito_espadachin_dual: 2,
-        kitsunito_ninja: 2,
-        lobito_dodgeball: 2
-      }
-    },
-    spawns: {
-      mode: 'pattern',
-      loop: true,
-      cycleDuration: 30.0,
-      events: [
-        {
-          at: 0.0,
-          unitId: 'steelfang',
-          count: 1,
-          spawnOnce: true,
-          dialogue: 'Steelfang: "prepare yourself, grasshopper!!"'
-        },
-        {
-          at: 2.0,
-          unitId: 'lobito_espadachin_dual',
-          count: 1,
-          logMsg: '¡Lobito Espadachín Dual sigue el paso de Steelfang!'
-        },
-        { at: 4.0, unitId: 'cachorrito_travieso', count: 1 },
-        { at: 4.5, unitId: 'cachorrito_travieso', count: 1 },
-        { at: 5.0, unitId: 'cachorrito_travieso', count: 1 },
-        { at: 5.5, unitId: 'cachorrito_travieso', count: 1 },
-        { at: 8.0, unitId: 'lobito_katana', count: 1 },
-        { at: 9.5, unitId: 'lobito_katana', count: 1 },
-        { at: 11.5, unitId: 'lobita_daga_agil', count: 1 },
-        { at: 13.5, unitId: 'lobita_daga_agil', count: 1 },
-        { at: 16.5, unitId: 'lobito_resortero', count: 1 },
-        { at: 18.0, unitId: 'lobito_resortero', count: 1 },
-        { at: 19.5, unitId: 'lobito_resortero', count: 1 },
-        { at: 21.0, unitId: 'kitsunito_ninja', count: 1 },
-        { at: 25.0, unitId: 'cachorrito_travieso', count: 1 },
-        { at: 26.5, unitId: 'cachorrito_travieso', count: 1 },
-        { at: 28.0, unitId: 'cachorrito_travieso', count: 1 },
-        { at: 30.0, unitId: 'lobito_dodgeball', count: 1 }
-      ]
-    }
-  }
-];
-
-const SAVE_KEY = 'battle_wolfies_save_v7';
-
-const defaultShopUpgrades = () => ({
-  strongerGeneratorLevel: 0,
-  bagCapacityLevel: 0,
-  budgetBoostLevel: 0,
-  ballistaTower: false,
-  investorGenerator: false,
-  hammerTower: false,
-  nextGenGenerator: false
-});
-
-const defaultSave = () => ({
-  wolfichas: 200,
-  normalWhistles: 0,
-  wolfilletes: 0,
-  maxLoadoutSlots: 4,
-  unlockedAllies: ['lobito'],
-  loadout: ['lobito'],
-  unitLevels: {
-    lobito: 1,
-    lobito_obrero: 1,
-    lobito_espadachin: 1,
-    lobito_resortero: 1,
-    lobito_bateador: 1,
-    lobito_vagabundo: 1,
-    lobito_primitivo: 1,
-    lobita_daga_agil: 1,
-    lobito_katana: 1,
-    lobito_dodgeball: 1
-  },
-  shopUpgrades: defaultShopUpgrades(),
-  clearedStages: [],
-  dailyStreak: 0,
-  lastDailyClaimDate: null
-});
-
-let saveData = loadSave();
-let unitDB = { allies: {}, enemies: {} };
-let audioEnabled = false;
-let currentTrackKey = null;
-let currentAudioObj = null;
+let saveData = WolfiesSave.loadSave();
+let unitDB = null;
 let sceneAnimId = null;
 
-function loadSave() {
-  try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return defaultSave();
-    const parsed = JSON.parse(raw);
-    return {
-      ...defaultSave(),
-      ...parsed,
-      maxLoadoutSlots: parsed.maxLoadoutSlots || 4,
-      unlockedAllies: Array.from(new Set(['lobito', ...(parsed.unlockedAllies || [])])),
-      unitLevels: {
-        lobito: 1,
-        lobito_obrero: 1,
-        lobito_espadachin: 1,
-        lobito_resortero: 1,
-        lobito_bateador: 1,
-        lobito_vagabundo: 1,
-        lobito_primitivo: 1,
-        lobita_daga_agil: 1,
-        lobito_katana: 1,
-        lobito_dodgeball: 1,
-        ...(parsed.unitLevels || {})
-      },
-      shopUpgrades: {
-        ...defaultShopUpgrades(),
-        ...(parsed.shopUpgrades || {})
-      },
-      dailyStreak: Number.isFinite(parsed.dailyStreak) ? parsed.dailyStreak : 0,
-      lastDailyClaimDate: parsed.lastDailyClaimDate || null
-    };
-  } catch (_) {
-    return defaultSave();
-  }
-}
-
 function persistSave() {
-  try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
-  } catch (_) {}
+  const persisted = WolfiesSave.writeSave(saveData);
+  document.getElementById('save-status').hidden = persisted;
   updateCurrencyUI();
 }
 
@@ -1012,14 +35,7 @@ function updateDailyBadgeUI() {
   const badge = document.getElementById('daily-badge');
   if (!badge) return;
 
-  const available = canClaimDailyReward();
-  if (available) {
-    badge.textContent = '!';
-    badge.classList.remove('claimed');
-  } else {
-    badge.textContent = `${saveData.dailyStreak}/7`;
-    badge.classList.add('claimed');
-  }
+  badge.textContent = canClaimDailyReward() ? 'Disponible' : `${saveData.dailyStreak}/7`;
 }
 
 function openDailyRewardModal(onClose = null) {
@@ -1075,56 +91,16 @@ function updateCurrencyUI() {
   updateDailyBadgeUI();
 }
 
-// =========================================================
-// GESTOR DE AUDIO (CON FORCEPLAY PARA ETAPAS INTENSAS / JEFES)
-// =========================================================
-function playStageTrack(trackKey) {
-  const track = STAGE_TRACKS[trackKey];
-  if (!track) return;
 
-  if (!track.forcePlay && !audioEnabled) {
-    stopCurrentAudio();
-    return;
-  }
-
-  if (currentTrackKey === trackKey && currentAudioObj && !currentAudioObj.paused) {
-    return;
-  }
-
-  stopCurrentAudio();
-
-  const audio = new Audio(track.src);
-  audio.loop = true;
-  currentTrackKey = trackKey;
-  currentAudioObj = audio;
-  audio.play().catch(() => {});
-}
-
-function stopCurrentAudio() {
-  if (currentAudioObj) {
-    currentAudioObj.pause();
-    currentAudioObj.currentTime = 0;
-  }
-  currentAudioObj = null;
-  currentTrackKey = null;
-}
-
-function restoreMenuTrackIfEnabled() {
-  stopCurrentAudio();
-  if (audioEnabled) {
-    playStageTrack('menu');
-  }
-}
 
 // =========================================================
 // UTILIDADES DE STATS Y UNIDADES
 // =========================================================
 function getStatIconSrc(unit, statKey) {
-  const fileName = unit?.icons?.[statKey] || DEFAULT_STAT_ICONS[statKey];
-  if (!fileName) return '';
-  return fileName.startsWith('stat-icons/') || fileName.startsWith('/')
-    ? fileName
-    : `${STAT_ICONS_DIR}${fileName}`;
+  const fileName = unit?.icons?.[statKey];
+  const validPath = typeof fileName === 'string' && /^(?:stat-icons\/)?[\w-]+\.png$/i.test(fileName);
+  const icon = validPath ? fileName : DEFAULT_STAT_ICONS[statKey];
+  return icon.startsWith(STAT_ICONS_DIR) ? icon : `${STAT_ICONS_DIR}${icon}`;
 }
 
 function renderStatRow(unit, statKey, label, value) {
@@ -1133,13 +109,16 @@ function renderStatRow(unit, statKey, label, value) {
     <span class="stat-item">
       <img
         src="${src}"
-        alt="${label}"
+        alt=""
         class="stat-icon-img"
-        onerror="this.style.display='none'"
       />
       ${label}: <strong>${value}</strong>
     </span>
   `;
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[char]);
 }
 
 function getAllyStatsAtLevel(unitId, level) {
@@ -1194,30 +173,7 @@ function rollNormalWhistleUnit() {
   return unitDB.allies.lobito_vagabundo || FALLBACK_UNITS.allies.lobito_vagabundo;
 }
 
-async function loadAllUnits() {
-  const statusEl = document.getElementById('load-status');
-  try {
-    for (const [faction, entries] of Object.entries(UNIT_PATHS)) {
-      for (const [id, path] of Object.entries(entries)) {
-        const res = await fetch(path);
-        if (!res.ok) throw new Error(`HTTP ${res.status} en ${path}`);
-        const loaded = await res.json();
-        const fallback = FALLBACK_UNITS[faction]?.[id] || {};
-        unitDB[faction][id] = {
-          ...fallback,
-          ...loaded,
-          stats: { ...(fallback.stats || {}), ...(loaded.stats || {}) },
-          icons: { ...(fallback.icons || DEFAULT_STAT_ICONS), ...(loaded.icons || {}) }
-        };
-      }
-    }
-    statusEl.textContent = 'Unidades JSON cargadas correctamente.';
-  } catch (err) {
-    console.warn('Usando datos embebidos (abre con servidor local para fetch JSON):', err);
-    unitDB = JSON.parse(JSON.stringify(FALLBACK_UNITS));
-    statusEl.textContent = 'Listo (modo local sin servidor).';
-  }
-}
+
 
 // =========================================================
 // MODALES Y ANIMACIONES ESPECIALES (SILBATO + SLOTS 4 -> 5)
@@ -1228,22 +184,31 @@ function stopSceneAnimation() {
     sceneAnimId = null;
   }
   const sc = document.getElementById('scene-canvas');
-  if (sc) sc.classList.add('hidden');
+  sc.hidden = true;
 }
 
-function showModal(title, body, onClose = null) {
+function showModal(title, body, onClose = null, confirmation = null) {
   stopSceneAnimation();
-  const overlay = document.getElementById('modal-overlay');
+  const dialog = document.getElementById('modal-overlay');
+  const dismiss = document.getElementById('btn-modal-close');
+  const confirm = document.getElementById('btn-modal-confirm');
   document.getElementById('modal-title').textContent = title;
   document.getElementById('modal-body').textContent = body;
-  overlay.classList.remove('hidden');
-
-  const btn = document.getElementById('btn-modal-close');
-  btn.onclick = () => {
-    stopSceneAnimation();
-    overlay.classList.add('hidden');
-    if (onClose) onClose();
+  dismiss.textContent = confirmation ? 'Cancelar' : 'Continuar';
+  confirm.hidden = !confirmation;
+  confirm.textContent = confirmation?.label ?? '';
+  dismiss.onclick = () => dialog.close('dismiss');
+  confirm.onclick = () => dialog.close('confirm');
+  dialog.oncancel = (event) => {
+    event.preventDefault();
+    dialog.close('dismiss');
   };
+  dialog.onclose = () => {
+    stopSceneAnimation();
+    if (dialog.returnValue === 'confirm') confirmation?.run();
+    else onClose?.();
+  };
+  dialog.showModal();
 }
 
 function drawRevealedWolfInScene(sctx, unit, bx, by, elapsed) {
@@ -1256,7 +221,7 @@ function drawRevealedWolfInScene(sctx, unit, bx, by, elapsed) {
 
   const grad = sctx.createRadialGradient(bx, by - 25, 8, bx, by - 25, 95);
   grad.addColorStop(0, glowColor);
-  grad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+  grad.addColorStop(1, 'rgba(36, 49, 40, 0)');
   sctx.fillStyle = grad;
   sctx.fillRect(0, 0, sctx.canvas.width, sctx.canvas.height);
 
@@ -1265,7 +230,7 @@ function drawRevealedWolfInScene(sctx, unit, bx, by, elapsed) {
   const h = 36 * Math.min(1.25, scale);
 
   sctx.fillStyle = unit.color || '#FDFDFD';
-  sctx.strokeStyle = '#090d16';
+  sctx.strokeStyle = '#18241b';
   sctx.lineWidth = 2.5;
   sctx.beginPath();
   sctx.roundRect(bx - w / 2, by - h, w, h, 8);
@@ -1308,13 +273,13 @@ function drawRevealedWolfInScene(sctx, unit, bx, by, elapsed) {
     sctx.stroke();
   }
 
-  sctx.fillStyle = '#0f172a';
+  sctx.fillStyle = '#243128';
   sctx.beginPath();
   sctx.arc(bx + 7, by - h * 0.56, 3, 0, Math.PI * 2);
   sctx.fill();
 
   if (unit.walkStyle === 'gorilla') {
-    sctx.strokeStyle = '#0f172a';
+    sctx.strokeStyle = '#243128';
     sctx.lineWidth = 3;
     sctx.beginPath();
     sctx.moveTo(bx - 2, by - h * 0.72);
@@ -1330,17 +295,17 @@ function drawRevealedWolfInScene(sctx, unit, bx, by, elapsed) {
 }
 
 function playWhistleSummonScene(wonUnit, extraText, onComplete) {
-  stopSceneAnimation();
-  const overlay = document.getElementById('modal-overlay');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    showModal(`Conseguiste a ${wonUnit.name}`, [wonUnit.description, extraText].filter(Boolean).join(' '), onComplete);
+    return;
+  }
+  showModal('Invocación con silbato', 'Un lobito llama a un nuevo compañero…', onComplete);
   const titleEl = document.getElementById('modal-title');
   const bodyEl = document.getElementById('modal-body');
   const sc = document.getElementById('scene-canvas');
   const sctx = sc.getContext('2d');
 
-  sc.classList.remove('hidden');
-  titleEl.textContent = '¡Soplando el Silbato Normal!';
-  bodyEl.textContent = 'Un Lobito llama a un nuevo compañero...';
-  overlay.classList.remove('hidden');
+  sc.hidden = false;
 
   const start = performance.now();
 
@@ -1348,11 +313,11 @@ function playWhistleSummonScene(wonUnit, extraText, onComplete) {
     const elapsed = (now - start) / 1000;
     sctx.clearRect(0, 0, sc.width, sc.height);
 
-    sctx.fillStyle = '#0f172a';
+    sctx.fillStyle = '#243128';
     sctx.fillRect(0, 0, sc.width, sc.height);
 
     const gy = 168;
-    sctx.fillStyle = '#1e293b';
+    sctx.fillStyle = '#214a36';
     sctx.fillRect(0, gy, sc.width, sc.height - gy);
 
     if (elapsed < 1.5) {
@@ -1360,7 +325,7 @@ function playWhistleSummonScene(wonUnit, extraText, onComplete) {
       const wy = gy;
 
       sctx.fillStyle = '#FDFDFD';
-      sctx.strokeStyle = '#090d16';
+      sctx.strokeStyle = '#18241b';
       sctx.lineWidth = 2.5;
       sctx.beginPath();
       sctx.roundRect(wx - 18, wy - 36, 36, 36, 8);
@@ -1377,12 +342,12 @@ function playWhistleSummonScene(wonUnit, extraText, onComplete) {
       sctx.fill();
       sctx.stroke();
 
-      sctx.fillStyle = '#0f172a';
+      sctx.fillStyle = '#243128';
       sctx.beginPath();
       sctx.arc(wx + 8, wy - 22, 3, 0, Math.PI * 2);
       sctx.fill();
 
-      sctx.fillStyle = '#94a3b8';
+      sctx.fillStyle = '#dce8d8';
       sctx.fillRect(wx + 18, wy - 20, 14, 7);
 
       const pulse = 1 + Math.sin(elapsed * 18) * 0.14;
@@ -1416,8 +381,8 @@ function playWhistleSummonScene(wonUnit, extraText, onComplete) {
       const by = gy;
       const s = Math.min(1.35, wonUnit.scale || 1.0);
 
-      sctx.fillStyle = '#020617';
-      sctx.strokeStyle = '#38bdf8';
+      sctx.fillStyle = '#183125';
+      sctx.strokeStyle = '#e5bc62';
       sctx.lineWidth = 2;
       sctx.beginPath();
       sctx.roundRect(bx - 18 * s, by - 36 * s, 36 * s, 36 * s, 8);
@@ -1433,27 +398,15 @@ function playWhistleSummonScene(wonUnit, extraText, onComplete) {
   }
 
   sceneAnimId = requestAnimationFrame(renderFrame);
-
-  const btn = document.getElementById('btn-modal-close');
-  btn.onclick = () => {
-    stopSceneAnimation();
-    overlay.classList.add('hidden');
-    if (onComplete) onComplete();
-  };
 }
 
 function playSlotUpgradeCelebration(onComplete) {
-  stopSceneAnimation();
-  const overlay = document.getElementById('modal-overlay');
-  const titleEl = document.getElementById('modal-title');
-  const bodyEl = document.getElementById('modal-body');
+  showModal('¡Crece la manada!', 'Ahora puedes equipar hasta 5 lobitos.', onComplete);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const sc = document.getElementById('scene-canvas');
   const sctx = sc.getContext('2d');
 
-  sc.classList.remove('hidden');
-  titleEl.textContent = '¡Celebración de la Manada!';
-  bodyEl.textContent = '¡Ahora puedes equipar hasta 5 Lobitos en tu Loadout!';
-  overlay.classList.remove('hidden');
+  sc.hidden = false;
 
   const unlockedUnits = saveData.unlockedAllies
     .map((id) => unitDB.allies[id])
@@ -1465,10 +418,10 @@ function playSlotUpgradeCelebration(onComplete) {
     const elapsed = (now - start) / 1000;
     const progress = Math.min(1, elapsed / 2.6);
 
-    sctx.fillStyle = '#0f172a';
+    sctx.fillStyle = '#243128';
     sctx.fillRect(0, 0, sc.width, sc.height);
 
-    sctx.fillStyle = '#cbd5e1';
+    sctx.fillStyle = '#fffcf4';
     sctx.font = 'bold 18px Segoe UI, sans-serif';
     sctx.textAlign = 'center';
     sctx.fillText('Slots maximos:', sc.width / 2, 34);
@@ -1487,7 +440,7 @@ function playSlotUpgradeCelebration(onComplete) {
     sctx.font = '900 46px Segoe UI, sans-serif';
 
     if (phase === 'four') {
-      sctx.fillStyle = '#94a3b8';
+      sctx.fillStyle = '#dce8d8';
       sctx.fillText('4', 0, 0);
     } else if (phase === 'white_four') {
       sctx.fillStyle = '#ffffff';
@@ -1495,15 +448,15 @@ function playSlotUpgradeCelebration(onComplete) {
       sctx.shadowBlur = 14;
       sctx.fillText('4', 0, 0);
     } else {
-      sctx.fillStyle = '#4ade80';
-      sctx.shadowColor = '#22c55e';
+      sctx.fillStyle = '#e5bc62';
+      sctx.shadowColor = '#af8938';
       sctx.shadowBlur = 16;
       sctx.fillText('5', 0, 0);
     }
     sctx.restore();
 
     const groundY = 175;
-    sctx.fillStyle = '#1e293b';
+    sctx.fillStyle = '#214a36';
     sctx.fillRect(0, groundY, sc.width, sc.height - groundY);
 
     const list = unlockedUnits.length > 0 ? unlockedUnits : [{ color: '#FDFDFD' }];
@@ -1516,7 +469,7 @@ function playSlotUpgradeCelebration(onComplete) {
       const uy = groundY - jump;
 
       sctx.fillStyle = u.color || '#FDFDFD';
-      sctx.strokeStyle = '#090d16';
+      sctx.strokeStyle = '#18241b';
       sctx.lineWidth = 2;
       sctx.beginPath();
       sctx.roundRect(ux - 11, uy - 22, 22, 22, 6);
@@ -1533,7 +486,7 @@ function playSlotUpgradeCelebration(onComplete) {
       sctx.fill();
       sctx.stroke();
 
-      sctx.fillStyle = '#0f172a';
+      sctx.fillStyle = '#243128';
       sctx.beginPath();
       sctx.arc(ux - 3.5, uy - 13, 1.8, 0, Math.PI * 2);
       sctx.arc(ux + 3.5, uy - 13, 1.8, 0, Math.PI * 2);
@@ -1544,13 +497,6 @@ function playSlotUpgradeCelebration(onComplete) {
   }
 
   sceneAnimId = requestAnimationFrame(renderFrame);
-
-  const btn = document.getElementById('btn-modal-close');
-  btn.onclick = () => {
-    stopSceneAnimation();
-    overlay.classList.add('hidden');
-    if (onComplete) onComplete();
-  };
 }
 
 function useNormalWhistle() {
@@ -1586,13 +532,19 @@ function useNormalWhistle() {
 // PANTALLAS DEL HUB (MAPA, CAMPAMENTO Y TIENDA)
 // =========================================================
 function showScreen(screenId) {
-  document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
-  document.getElementById(screenId).classList.add('active');
+  const screen = document.getElementById(screenId);
+  document.querySelectorAll('.screen').forEach((item) => item.classList.toggle('active', item === screen));
+  window.scrollTo(0, 0);
+  const heading = document.getElementById(screen.getAttribute('aria-labelledby'));
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
 }
 
 function showHubSubpanel(panelId) {
-  document.querySelectorAll('.hub-subpanel').forEach((p) => p.classList.remove('active'));
-  document.getElementById(panelId).classList.add('active');
+  document.querySelectorAll('.hub-subpanel').forEach((panel) => panel.classList.toggle('active', panel.id === panelId));
+  document.querySelectorAll('.hub-nav [aria-controls]').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.getAttribute('aria-controls') === panelId));
+  });
   if (panelId === 'panel-map') renderStagesList();
   if (panelId === 'panel-camp') renderCampUnits();
   if (panelId === 'panel-shop') {
@@ -1678,13 +630,12 @@ function renderShopPanel() {
     const unitLabel = cfg.currency === 'wolfilletes' ? 'Wolfilletes' : '¢';
 
     const card = document.createElement('div');
-    card.className = 'stage-card';
+    card.className = 'shop-item';
     card.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>${cfg.name}${isLeveled ? ` (Nv.${level}/${cfg.maxLevel})` : ''}</strong>
-        <span>${maxed ? '✅ Adquirido' : `${cost} ${unitLabel}`}</span>
+      <div class="card-heading">
+        <h4>${cfg.name}${isLeveled ? ` (Nv.${level}/${cfg.maxLevel})` : ''}</h4>
       </div>
-      <p style="font-size:0.85rem;color:#94a3b8;">${cfg.desc}</p>
+      <p class="text-sm text-moss">${cfg.desc}</p>
     `;
 
     const btn = document.createElement('button');
@@ -1705,11 +656,18 @@ function renderShopPanel() {
 
 function renderStagesList() {
   const container = document.getElementById('stages-list');
-  container.innerHTML = '';
+  container.replaceChildren();
+  const completed = CHAPTER_0_STAGES.filter((stage) => saveData.clearedStages.includes(`0-${stage.stage}`));
+  const upcoming = CHAPTER_0_STAGES.find((stage) => !completed.includes(stage));
+  const stages = upcoming
+    ? [upcoming, ...CHAPTER_0_STAGES.filter((stage) => stage !== upcoming)]
+    : CHAPTER_0_STAGES;
+  document.getElementById('map-progress').textContent = `${completed.length} / ${CHAPTER_0_STAGES.length} etapas superadas`;
 
-  CHAPTER_0_STAGES.forEach((st) => {
+  stages.forEach((st) => {
     const isCleared = saveData.clearedStages.includes(`0-${st.stage}`);
     const isUnlocked = st.stage === 1 || saveData.clearedStages.includes(`0-${st.stage - 1}`);
+    const isNext = isUnlocked && st === upcoming;
 
     let extraRewardText = '';
     if (st.firstClearExtras) {
@@ -1743,39 +701,45 @@ function renderStagesList() {
     }
 
     const multPct = Math.round((st.enemyMultiplier ?? 0.5) * 100);
-    const multBadge = multPct > 50 ? ` • 🔥 ${multPct}% Stats` : '';
+    const multBadge = multPct > 50 ? ` · ${multPct}% de fuerza enemiga` : '';
 
-    const card = document.createElement('div');
-    card.className = 'stage-card';
+    const card = document.createElement('article');
+    card.className = isNext ? 'stage-card next-stage sm:col-span-2 lg:col-span-3' : 'stage-card';
     card.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>Stage ${st.stage}: ${st.name}</strong>
-        <span>${isCleared ? '✅ Superada' : isUnlocked ? '⚔️ Disponible' : '🔒 Bloqueada'}</span>
+      <div class="card-heading">
+        <h4>${st.stage}. ${st.name}</h4>
+        <span class="stage-state">${isNext ? 'Próxima batalla' : isCleared ? 'Superada' : isUnlocked ? 'Disponible' : 'Bloqueada'}</span>
       </div>
-      <p style="font-size:0.86rem;color:#94a3b8;">${st.description}</p>
-      <div style="font-size:0.82rem;color:#cbd5e1;">
-        Arena: <strong>${st.arenaLengthStuds} studs</strong> • Max Enemies: <strong>${st.fieldLimits.maxEnemiesInField}</strong>${multBadge}<br />
-        1.ª Win: <strong>+${st.rewardCoins} ¢</strong>${extraRewardText} • Replay: <strong>+${st.replayCoins} ¢</strong>
-      </div>
+      ${isNext ? `<p class="text-sm text-moss">${st.description}</p>` : ''}
+      <details>
+        <summary class="details-label">Detalles y recompensas</summary>
+        ${isNext ? '' : `<p class="text-sm text-moss">${st.description}</p>`}
+        <p class="text-sm text-moss">Arena de <strong>${st.arenaLengthStuds} studs</strong> · Hasta <strong>${st.fieldLimits.maxEnemiesInField} enemigos</strong>${multBadge}</p>
+        <p class="text-sm text-moss">Primera victoria <strong>+${st.rewardCoins} ¢</strong>${extraRewardText} · Repetición <strong>+${st.replayCoins} ¢</strong></p>
+      </details>
     `;
 
     const btn = document.createElement('button');
-    btn.className = isUnlocked ? 'btn btn-primary' : 'btn btn-disabled';
-    btn.textContent = isUnlocked ? 'Jugar Etapa' : 'Completa la anterior';
+    btn.className = isNext ? 'btn btn-primary' : 'btn btn-ghost';
+    btn.textContent = isCleared ? 'Repetir etapa' : isUnlocked ? 'Iniciar batalla' : 'Completa la etapa anterior';
     btn.disabled = !isUnlocked;
     btn.onclick = () => startBattle(st);
 
-    card.appendChild(btn);
+    card.insertBefore(btn, isNext ? card.querySelector('details') : null);
     container.appendChild(card);
   });
 }
 
 function renderCampUnits() {
+  if (!unitDB) return;
   const grid = document.getElementById('camp-units-grid');
-  grid.innerHTML = '';
+  grid.replaceChildren();
   updateCurrencyUI();
+  document.getElementById('loadout-count').textContent = saveData.loadout.length;
 
-  Object.values(unitDB.allies).forEach((unit) => {
+  const units = Object.values(unitDB.allies).sort((a, b) =>
+    Number(saveData.loadout.includes(b.id)) - Number(saveData.loadout.includes(a.id)));
+  units.forEach((unit) => {
     const isUnlocked = saveData.unlockedAllies.includes(unit.id);
     const isEquipped = saveData.loadout.includes(unit.id);
     const level = saveData.unitLevels[unit.id] || 1;
@@ -1785,7 +749,7 @@ function renderCampUnits() {
 
     let statusBadge = 'Disponible';
     if (isUnlocked) {
-      statusBadge = isEquipped ? '✅ En Loadout' : 'Disponible';
+      statusBadge = isEquipped ? 'En tu equipo' : 'Disponible';
     } else if (unit.unlockMethod === 'normal_whistle') {
       statusBadge = '🎫 Se obtiene con Silbato Normal';
     } else if (unlockInfo.canPurchase && unlockInfo.cost > 0) {
@@ -1799,30 +763,34 @@ function renderCampUnits() {
         ? `${Math.round(stats.resistance * 100)}%`
         : '0%';
 
-    const card = document.createElement('div');
-    card.className = `camp-unit-card ${isEquipped ? 'equipped' : ''} ${!isUnlocked ? 'locked-unit' : ''}`;
+    const card = document.createElement('article');
+    card.className = isEquipped ? 'camp-unit-card equipped' : 'camp-unit-card';
 
     card.innerHTML = `
       <div class="unit-header-row">
-        <span class="unit-swatch" style="background:${unit.color}"></span>
+        <span class="unit-swatch" aria-hidden="true"></span>
         <div>
-          <strong>${unit.name}</strong> <small>(Lv.${level}/10)</small>
-          <div style="font-size:0.78rem;color:#94a3b8;">${statusBadge}</div>
+          <h4 class="font-bold">${escapeHtml(unit.name)} <small class="muted">Nv. ${level}/10</small></h4>
+          <p class="text-sm text-moss">${escapeHtml(statusBadge)}</p>
         </div>
       </div>
-      <p style="font-size:0.83rem;color:#cbd5e1;">${unit.description}</p>
-      <div class="stats-mini">
-        ${renderStatRow(unit, 'hp', 'HP', stats.hp)}
-        ${renderStatRow(unit, 'atk', 'ATK', stats.atk)}
-        ${renderStatRow(unit, 'speed', 'Speed', stats.speed)}
-        ${renderStatRow(unit, 'range', 'Rango', stats.range)}
-        ${renderStatRow(unit, 'reload', 'Reload', `${stats.reload}s`)}
-        ${renderStatRow(unit, 'dcd', 'DCD', `${stats.dcd}s`)}
-        ${renderStatRow(unit, 'cost', 'Coste', `${stats.cost} ¢`)}
-        ${renderStatRow(unit, 'armor', 'Armor', stats.armor)}
-        ${stats.resistance ? renderStatRow(unit, 'resistance', 'Res', resDisplay) : ''}
-      </div>
+      ${unit.description ? `<p class="text-sm text-moss">${escapeHtml(unit.description)}</p>` : ''}
+      <details>
+        <summary class="details-label">Estadísticas</summary>
+        <div class="stats-mini">
+          ${renderStatRow(unit, 'hp', 'Vida', stats.hp)}
+          ${renderStatRow(unit, 'atk', 'Ataque', stats.atk)}
+          ${renderStatRow(unit, 'speed', 'Velocidad', stats.speed)}
+          ${renderStatRow(unit, 'range', 'Alcance', stats.range)}
+          ${renderStatRow(unit, 'reload', 'Entre ataques', `${stats.reload}s`)}
+          ${renderStatRow(unit, 'dcd', 'Recarga', `${stats.dcd}s`)}
+          ${renderStatRow(unit, 'cost', 'Coste', `${stats.cost} ¢`)}
+          ${renderStatRow(unit, 'armor', 'Armadura', stats.armor)}
+          ${stats.resistance ? renderStatRow(unit, 'resistance', 'Resistencia', resDisplay) : ''}
+        </div>
+      </details>
     `;
+    card.querySelector('.unit-swatch').style.backgroundColor = unit.color;
 
     const actions = document.createElement('div');
     actions.className = 'unit-actions-row';
@@ -1911,7 +879,20 @@ function renderCampUnits() {
 // MOTOR DE SIMULACIÓN DE BATALLA CON ZOOM DINÁMICO EN STUDS
 // =========================================================
 const canvas = document.getElementById('battle-canvas');
-const ctx = canvas.getContext('2d');
+const renderBattle = WolfiesBattleView.createRenderer(canvas);
+const BATTLE_WIDTH = 960;
+const BATTLE_HEIGHT = 400;
+const battleHud = {
+  energy: document.getElementById('battle-energy'),
+  maxEnergy: document.getElementById('battle-max-energy'),
+  enemyCount: document.getElementById('battle-enemy-counter'),
+  upgrade: document.getElementById('btn-upgrade-wallet'),
+  allyHealth: document.getElementById('ally-health'),
+  allyHealthText: document.getElementById('ally-health-text'),
+  enemyHealth: document.getElementById('enemy-health'),
+  enemyHealthText: document.getElementById('enemy-health-text')
+};
+const deployButtons = new Map();
 
 const REFERENCE_STUDS = 100;
 const MIN_ZOOM = 0.78;
@@ -1944,6 +925,7 @@ function getStageEnemyMultiplier(stageConfig, unitDef) {
 }
 
 function startBattle(stageConfig) {
+  if (!unitDB || battle?.active) return;
   if (animFrameId) cancelAnimationFrame(animFrameId);
 
   if (stageConfig.trackKey) {
@@ -1952,8 +934,8 @@ function startBattle(stageConfig) {
 
   const studs = stageConfig.arenaLengthStuds || 60;
   const zoom = getArenaZoom(stageConfig);
-  const logicalWidth = canvas.width / zoom;
-  const logicalHeight = canvas.height / zoom;
+  const logicalWidth = BATTLE_WIDTH / zoom;
+  const logicalHeight = BATTLE_HEIGHT / zoom;
   const laneY = Math.round(logicalHeight * 0.69);
 
   const laneSpanPx = studs * STUD_TO_PX;
@@ -1975,11 +957,15 @@ function startBattle(stageConfig) {
   const hammerMaxHp = hammerBaseHp * 1.5;
 
   const cooldowns = {};
+  const units = new Map();
   saveData.loadout.forEach((id) => {
     cooldowns[id] = 0;
+    const level = saveData.unitLevels[id] || 1;
+    units.set(id, getAllyStatsAtLevel(id, level));
   });
 
   battle = {
+    units,
     active: true,
     stage: stageConfig,
     studs,
@@ -2023,47 +1009,47 @@ function startBattle(stageConfig) {
   };
 
   document.getElementById('battle-stage-title').textContent =
-    `Chapter 0 • Stage ${stageConfig.stage}: ${stageConfig.name}`;
+    `Etapa ${stageConfig.stage} · ${stageConfig.name}`;
   buildDeployBar();
   showScreen('screen-battle');
-  setBattleLog(`¡Comienza ${stageConfig.name}! Largo de arena: ${studs} studs.`);
+  setBattleLog('Despliega tus unidades para defender tu base.');
+  updateBattleHUD();
 
   animFrameId = requestAnimationFrame(battleLoop);
 }
 
 function buildDeployBar() {
   const bar = document.getElementById('deploy-bar');
-  bar.innerHTML = '';
+  bar.replaceChildren();
+  deployButtons.clear();
 
-  saveData.loadout.forEach((unitId) => {
+  for (const [unitId, stats] of battle.units) {
     const unit = unitDB.allies[unitId];
-    const lv = saveData.unitLevels[unitId] || 1;
-    const stats = getAllyStatsAtLevel(unitId, lv);
-    const effectiveDcd = Math.round(stats.dcd * (battle?.deployCooldownMult || 1) * 10) / 10;
 
     const btn = document.createElement('button');
+    btn.type = 'button';
     btn.className = 'deploy-btn';
     btn.id = `deploy-btn-${unitId}`;
-    btn.innerHTML = `
-      <div style="display:flex;align-items:center;gap:8px;">
-        <span class="unit-swatch" style="background:${unit.color};width:14px;height:14px;"></span>
-        <strong>${unit.name}</strong>
-      </div>
-      <div style="font-size:0.82rem;color:#cbd5e1;margin-top:4px;">
-        Lv.${lv} • <strong>${stats.cost} ¢</strong> • DCD ${effectiveDcd}s
-      </div>
-      <div class="cooldown-bar" id="cd-bar-${unitId}"></div>
-    `;
+    const name = document.createElement('strong');
+    name.className = 'deploy-name';
+    name.textContent = unit.name;
+    const status = document.createElement('span');
+    status.className = 'deploy-status';
+    const cooldown = document.createElement('span');
+    cooldown.className = 'cooldown-bar';
+    cooldown.setAttribute('aria-hidden', 'true');
+    btn.append(name, status, cooldown);
     btn.onclick = () => deployAlly(unitId);
     bar.appendChild(btn);
-  });
+    deployButtons.set(unitId, { btn, status, cooldown, stats, remaining: 0 });
+  }
 }
 
 function deployAlly(unitId) {
   if (!battle || !battle.active) return;
   const baseDef = unitDB.allies[unitId];
-  const lv = saveData.unitLevels[unitId] || 1;
-  const stats = getAllyStatsAtLevel(unitId, lv);
+  const stats = battle.units.get(unitId);
+  if (!stats) return;
 
   if (battle.cooldowns[unitId] > 0) return;
   if (battle.energy < stats.cost) return;
@@ -3030,380 +2016,48 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
 }
 
 function updateBattleHUD() {
-  document.getElementById('battle-energy').textContent = Math.floor(battle.energy);
-  document.getElementById('battle-max-energy').textContent = battle.maxEnergy;
-  document.getElementById('battle-enemy-counter').textContent =
-    `Enemigos en campo: ${battle.enemies.length} / ${battle.stage.fieldLimits.maxEnemiesInField} • Arena: ${battle.studs} studs`;
+  updateText(battleHud.energy, Math.floor(battle.energy));
+  updateText(battleHud.maxEnergy, battle.maxEnergy);
+  updateText(battleHud.enemyCount, `Enemigos ${battle.enemies.length} / ${battle.stage.fieldLimits.maxEnemiesInField} · ${battle.studs} studs`);
+  updateBaseHealth(battleHud.allyHealth, battleHud.allyHealthText, battle.allyBase);
+  updateBaseHealth(battleHud.enemyHealth, battleHud.enemyHealthText, battle.enemyBase);
 
-  const upgBtn = document.getElementById('btn-upgrade-wallet');
   const maxWalletLv = battle.maxWalletLevel || 5;
-  if (battle.walletLevel >= maxWalletLv) {
-    upgBtn.textContent = `Bolsa MAX (Nv.${maxWalletLv})`;
-    upgBtn.disabled = true;
-  } else {
-    upgBtn.textContent = `Mejorar Bolsa Nv.${battle.walletLevel + 1}/${maxWalletLv} (${battle.walletUpgradeCost} ¢)`;
-    upgBtn.disabled = battle.energy < battle.walletUpgradeCost;
-  }
+  const atMaxLevel = battle.walletLevel >= maxWalletLv;
+  updateText(battleHud.upgrade, atMaxLevel ? 'Bolsa al máximo' : `Mejorar bolsa · ${battle.walletUpgradeCost} ¢`);
+  updateDisabled(battleHud.upgrade, atMaxLevel || battle.energy < battle.walletUpgradeCost);
 
-  saveData.loadout.forEach((unitId) => {
-    const btn = document.getElementById(`deploy-btn-${unitId}`);
-    const bar = document.getElementById(`cd-bar-${unitId}`);
-    if (!btn || !bar) return;
-
-    const lv = saveData.unitLevels[unitId] || 1;
-    const stats = getAllyStatsAtLevel(unitId, lv);
+  for (const [unitId, control] of deployButtons) {
+    const { btn, status, cooldown, stats } = control;
     const totalCd = stats.dcd * (battle.deployCooldownMult || 1.0);
     const cd = battle.cooldowns[unitId] || 0;
+    const canAfford = battle.energy >= stats.cost;
+    const availability = cd > 0 ? `Recarga ${Math.ceil(cd)} s` : canAfford ? 'Listo' : 'Falta energía';
+    updateText(status, `${stats.cost} ¢ · ${availability}`);
+    updateDisabled(btn, cd > 0 || !canAfford);
 
-    btn.disabled = cd > 0 || battle.energy < stats.cost;
-    const pct = cd > 0 && totalCd > 0 ? Math.min(100, (cd / totalCd) * 100) : 0;
-    bar.style.width = `${pct}%`;
-  });
-}
-
-function renderBattle() {
-  const z = battle.zoom;
-  const w = battle.logicalWidth;
-  const h = battle.logicalHeight;
-  const ly = battle.laneY;
-
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.save();
-  ctx.scale(z, z);
-
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, ly);
-  if (battle.stage?.theme === 'initiation_woodhouse') {
-    skyGrad.addColorStop(0, '#271208');
-    skyGrad.addColorStop(0.55, '#5c240c');
-    skyGrad.addColorStop(1, '#b45309');
-  } else if (battle.stage?.theme === 'last_sunset') {
-    skyGrad.addColorStop(0, '#312e81');
-    skyGrad.addColorStop(0.52, '#c2410c');
-    skyGrad.addColorStop(1, '#fbbf24');
-  } else {
-    skyGrad.addColorStop(0, '#0ea5e9');
-    skyGrad.addColorStop(1, '#bae6fd');
-  }
-  ctx.fillStyle = skyGrad;
-  ctx.fillRect(0, 0, w, ly);
-
-  if (battle.stage?.theme === 'initiation_woodhouse') {
-    ctx.fillStyle = '#3b1808';
-    ctx.fillRect(0, 0, w, 22);
-    ctx.fillRect(w * 0.25, 22, 14, ly - 22);
-    ctx.fillRect(w * 0.75, 22, 14, ly - 22);
-  } else {
-    ctx.fillStyle = battle.stage?.theme === 'last_sunset' ? '#166534' : '#4ade80';
-    ctx.beginPath();
-    ctx.arc(w * 0.28, ly + 35, 190, Math.PI, 0);
-    ctx.arc(w * 0.72, ly + 45, 240, Math.PI, 0);
-    ctx.fill();
-  }
-
-  if (battle.stage?.theme === 'initiation_woodhouse') {
-    ctx.fillStyle = '#78350f';
-    ctx.fillRect(0, ly, w, h - ly);
-    ctx.fillStyle = '#451a03';
-    ctx.fillRect(0, ly + 26, w, h - (ly + 26));
-  } else {
-    ctx.fillStyle = '#15803d';
-    ctx.fillRect(0, ly, w, h - ly);
-    ctx.fillStyle = '#14532d';
-    ctx.fillRect(0, ly + 26, w, h - (ly + 26));
-  }
-
-  drawBase(battle.allyBaseX, ly, battle.allyBase, '#38bdf8', 'Base Aliada');
-  drawBase(battle.enemyBaseX, ly, battle.enemyBase, '#ef4444', 'Base Enemiga');
-
-  battle.blastZones.forEach((bz) => {
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, bz.life / 0.45) * 0.35;
-    ctx.fillStyle = bz.color || '#EF4444';
-    ctx.fillRect(bz.x1, bz.y - 24, Math.max(10, bz.x2 - bz.x1), 36);
-    ctx.restore();
-  });
-
-  battle.dashTrails.forEach((tr) => {
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, tr.life / 0.35);
-    ctx.strokeStyle = tr.color;
-    ctx.lineWidth = 4;
-    ctx.setLineDash([6, 4]);
-    ctx.beginPath();
-    ctx.moveTo(tr.x1, tr.y);
-    ctx.quadraticCurveTo((tr.x1 + tr.x2) / 2, tr.y - 28, tr.x2, tr.y);
-    ctx.stroke();
-    ctx.restore();
-  });
-
-  battle.airSlashes.forEach((s) => {
-    ctx.save();
-    ctx.strokeStyle = '#f8fafc';
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, 18, -Math.PI * 0.45, Math.PI * 0.45);
-    ctx.stroke();
-    ctx.restore();
-  });
-
-  battle.allies.forEach((u) => drawUnit(u, true));
-  battle.enemies.forEach((u) => drawUnit(u, false));
-
-  battle.projectiles.forEach((p) => {
-    const py = p.renderY ?? p.y;
-    ctx.fillStyle = p.color;
-    ctx.beginPath();
-    ctx.arc(p.x, py, p.radius, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-  });
-
-  battle.floatingTexts.forEach((ft) => {
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, ft.life);
-    ctx.fillStyle = ft.color;
-    ctx.font = 'bold 14px Segoe UI, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(ft.text, ft.x, ft.y);
-    ctx.restore();
-  });
-
-  ctx.restore();
-}
-
-function drawBase(x, y, baseObj, color, label) {
-  ctx.fillStyle = '#334155';
-  ctx.fillRect(x - 28, y - 95, 56, 95);
-  ctx.fillStyle = color;
-  ctx.fillRect(x - 32, y - 105, 64, 14);
-
-  const pct = Math.max(0, baseObj.hp / baseObj.maxHp);
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(x - 42, y - 128, 84, 10);
-  ctx.fillStyle = color;
-  ctx.fillRect(x - 42, y - 128, 84 * pct, 10);
-
-  ctx.fillStyle = '#0f172a';
-  ctx.font = 'bold 12px Segoe UI, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(`${label}: ${Math.ceil(baseObj.hp)}/${baseObj.maxHp}`, x, y - 134);
-}
-
-function drawUnit(unit, isAlly) {
-  if (unit.isStructure) {
-    ctx.fillStyle = '#64748b';
-    ctx.fillRect(unit.x - 10, unit.y - 44, 20, 44);
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(unit.x - 10, unit.y - 44, 20, 44);
-
-    const pct = Math.max(0, unit.hp / unit.maxHp);
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(unit.x - 18, unit.y - 56, 36, 5);
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(unit.x - 18, unit.y - 56, 36 * pct, 5);
-
-    ctx.fillStyle = '#fef3c7';
-    ctx.font = 'bold 10px Segoe UI, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(`${Math.ceil(unit.ttl)}s`, unit.x, unit.y - 60);
-    return;
-  }
-
-  const s = unit.scale || 1.0;
-  const w = 28 * s;
-  const h = 28 * s;
-  const halfW = w / 2;
-  const earH = 10 * s;
-  const dir = isAlly ? 1 : -1;
-
-  let bobY = 0;
-  let tilt = 0;
-  if (unit.walkStyle === 'gorilla' && (unit.stunTimer || 0) <= 0) {
-    const stride = (battle?.elapsed || 0) * Math.max(5, unit.speed * 0.9);
-    bobY = Math.abs(Math.sin(stride)) * 6 * s;
-    tilt = Math.sin(stride) * 0.1;
-  }
-
-  const ux = unit.x;
-  const uy = unit.y - bobY;
-
-  ctx.save();
-  ctx.translate(ux, uy);
-  ctx.rotate(tilt);
-
-  const hasZombieTrait = !isAlly && unit.traits?.includes('zombie');
-  const hasRedTrait = !isAlly && unit.traits?.includes('red');
-  const hasAngelTrait = !isAlly && unit.traits?.includes('angel');
-
-  ctx.fillStyle = unit.color;
-  ctx.beginPath();
-  ctx.roundRect(-halfW, -h, w, h, 7 * s);
-  ctx.fill();
-
-  let traitStroke = null;
-  if (hasZombieTrait) traitStroke = '#22c55e';
-  else if (hasRedTrait) traitStroke = '#ef4444';
-  else if (hasAngelTrait) traitStroke = '#facc15';
-
-  if (traitStroke) {
-    ctx.strokeStyle = traitStroke;
-    ctx.lineWidth = 3.5;
-  } else {
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-  }
-  ctx.stroke();
-
-  if (unit.spotsColor) {
-    ctx.fillStyle = unit.spotsColor;
-    ctx.beginPath();
-    ctx.arc(-w * 0.18, -h * 0.48, 3.8 * s, 0, Math.PI * 2);
-    ctx.arc(w * 0.14, -h * 0.25, 3 * s, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  if (unit.id === 'lobito_bateador') {
-    ctx.fillStyle = '#0D9488';
-    ctx.beginPath();
-    ctx.roundRect(-halfW, -h - 5, w, 9, [6, 6, 0, 0]);
-    ctx.fill();
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.fillRect(dir === 1 ? 4 : -18, -h + 1, 14, 4);
-
-    ctx.strokeStyle = '#D97706';
-    ctx.lineWidth = 4;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(dir * 11, -10);
-    ctx.lineTo(dir * 25, -28);
-    ctx.stroke();
-  } else {
-    ctx.fillStyle = unit.color;
-    ctx.strokeStyle = traitStroke || '#0f172a';
-    ctx.lineWidth = traitStroke ? 2.5 : 2;
-    ctx.beginPath();
-    ctx.moveTo(-10 * s, -h);
-    ctx.lineTo(-5 * s, -h - earH);
-    ctx.lineTo(-1 * s, -h);
-    ctx.moveTo(1 * s, -h);
-    ctx.lineTo(5 * s, -h - earH);
-    ctx.lineTo(10 * s, -h);
-    ctx.fill();
-    ctx.stroke();
-  }
-
-  if (unit.id === 'steelfang') {
-    ctx.strokeStyle = '#f8fafc';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(dir * 12, -14);
-    ctx.lineTo(dir * 32, -32);
-    ctx.moveTo(-dir * 12, -14);
-    ctx.lineTo(-dir * 32, -32);
-    ctx.moveTo(-dir * 10, -6);
-    ctx.lineTo(-dir * 28, -14);
-    ctx.stroke();
-  }
-
-  if (unit.id === 'lobito_espadachin' || unit.id === 'lobito_espadachin_dual') {
-    ctx.strokeStyle = '#f8fafc';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(dir * 10, -12);
-    ctx.lineTo(dir * 24, -24);
-    ctx.stroke();
-
-    if (unit.id === 'lobito_espadachin_dual') {
-      ctx.strokeStyle = '#f472b6';
-      ctx.beginPath();
-      ctx.moveTo(-dir * 10, -12);
-      ctx.lineTo(-dir * 24, -24);
-      ctx.stroke();
+    const remaining = cd > 0 && totalCd > 0 ? Math.min(1, cd / totalCd) : 0;
+    if (control.remaining !== remaining) {
+      control.remaining = remaining;
+      cooldown.style.setProperty('--remaining', remaining);
     }
   }
+}
 
-  if (unit.id === 'lobito_katana') {
-    ctx.strokeStyle = '#e2e8f0';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(dir * 10, -11);
-    ctx.lineTo(dir * 27, -25);
-    ctx.stroke();
-  }
+function updateText(element, value) {
+  const text = String(value);
+  if (element.textContent !== text) element.textContent = text;
+}
 
-  if (unit.id === 'lobita_daga_agil') {
-    ctx.strokeStyle = '#E2E8F0';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(dir * 11, -10);
-    ctx.lineTo(dir * 20, -15);
-    ctx.stroke();
-    ctx.strokeStyle = '#4C1D95';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(dir * 9, -9);
-    ctx.lineTo(dir * 12, -11);
-    ctx.stroke();
-  }
+function updateDisabled(button, disabled) {
+  if (button.disabled !== disabled) button.disabled = disabled;
+}
 
-  if (unit.id === 'lobito_resortero') {
-    ctx.strokeStyle = '#92400e';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(dir * 11, -8);
-    ctx.lineTo(dir * 14, -20);
-    ctx.stroke();
-  }
-
-  if (unit.id === 'lobito_dodgeball') {
-    ctx.fillStyle = '#FB7185';
-    ctx.beginPath();
-    ctx.arc(dir * 14, -12, 6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-  }
-
-  ctx.fillStyle = '#0f172a';
-  ctx.beginPath();
-  ctx.arc(dir * 6 * s, -17 * s, Math.max(1.8, 2.5 * s), 0, Math.PI * 2);
-  ctx.fill();
-
-  if (unit.walkStyle === 'gorilla') {
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2.6 * s;
-    ctx.beginPath();
-    ctx.moveTo(-2 * s, -22 * s);
-    ctx.lineTo(11 * s, -19.5 * s);
-    ctx.stroke();
-  }
-
-  ctx.restore();
-
-  const barW = Math.max(22, 32 * s);
-  const pct = Math.max(0, unit.hp / unit.maxHp);
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(ux - barW / 2, uy - h - earH - 8, barW, 5);
-  ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444';
-  ctx.fillRect(ux - barW / 2, uy - h - earH - 8, barW * pct, 5);
-
-  if ((unit.restTimer || 0) > 0) {
-    ctx.fillStyle = '#cbd5e1';
-    ctx.font = 'bold 10px Segoe UI, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(`💤 ${unit.restTimer.toFixed(1)}s`, ux, uy - h - earH - 13);
-  } else if ((unit.stunTimer || 0) > 0) {
-    ctx.fillStyle = '#fde047';
-    ctx.font = 'bold 11px Segoe UI, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('💫 STUN', ux, uy - h - earH - 13);
-  }
+function updateBaseHealth(meter, label, base) {
+  const hp = Math.max(0, Math.ceil(base.hp));
+  if (meter.max !== base.maxHp) meter.max = base.maxHp;
+  if (meter.value !== hp) meter.value = hp;
+  updateText(label, `${hp} / ${base.maxHp}`);
 }
 
 function finishBattle(victory) {
@@ -3534,7 +2188,7 @@ function battleLoop(now) {
   battle.floatingTexts = battle.floatingTexts.filter((ft) => ft.life > 0);
 
   updateBattleHUD();
-  renderBattle();
+  renderBattle(battle);
 
   if (battle.enemyBase.hp <= 0) {
     finishBattle(true);
@@ -3553,29 +2207,22 @@ function battleLoop(now) {
 // =========================================================
 function initEvents() {
   document.getElementById('btn-open-chapters').onclick = () => {
+    if (!unitDB) return;
     updateCurrencyUI();
     showScreen('screen-chapters');
   };
 
-  document.getElementById('btn-toggle-audio').onclick = (e) => {
-    audioEnabled = !audioEnabled;
-    if (audioEnabled) {
-      e.target.textContent = 'Audio: ON';
-      if (!battle || !battle.active || !battle.stage.trackKey) {
-        playStageTrack('menu');
-      }
-    } else {
-      e.target.textContent = 'Audio: OFF';
-      if (!battle || !battle.active || !battle.stage.trackKey) {
-        stopCurrentAudio();
-      }
-    }
+  document.getElementById('btn-toggle-audio').onclick = (event) => {
+    const enabled = WolfiesAudio.toggle(!battle || !battle.active || !battle.stage.trackKey);
+    event.currentTarget.textContent = enabled ? 'Audio activado' : 'Audio desactivado';
+    event.currentTarget.setAttribute('aria-pressed', String(enabled));
   };
 
   document.getElementById('btn-back-title').onclick = () => showScreen('screen-title');
   document.getElementById('btn-back-chapters').onclick = () => showScreen('screen-chapters');
 
   document.getElementById('btn-enter-ch0').onclick = () => {
+    if (!unitDB) return;
     updateCurrencyUI();
     showScreen('screen-hub');
     showHubSubpanel('panel-map');
@@ -3594,13 +2241,19 @@ function initEvents() {
     showModal('Suministros recibidos', '¡Obtuviste +500 Wolfichas para reclutar o subir niveles!');
   };
 
+  const settings = document.getElementById('settings-dialog');
+  document.getElementById('btn-open-settings').onclick = () => settings.showModal();
   document.getElementById('btn-reset-save').onclick = () => {
-    saveData = defaultSave();
-    persistSave();
-    renderStagesList();
-    renderCampUnits();
-    renderShopPanel();
-    showModal('Progreso reiniciado', 'Volviste al inicio del Chapter 0.');
+    settings.close();
+    showModal('¿Reiniciar el progreso?', 'Se borrarán las etapas superadas, las divisas y las mejoras guardadas en este navegador.', null, {
+      label: 'Borrar el progreso',
+      run: () => {
+        saveData = WolfiesSave.defaultSave();
+        persistSave();
+        showHubSubpanel('panel-map');
+        showModal('Progreso reiniciado', 'Volviste al inicio de Initiation Meadows.');
+      }
+    });
   };
 
   document.getElementById('btn-upgrade-wallet').onclick = () => {
@@ -3627,5 +2280,18 @@ function initEvents() {
 window.addEventListener('DOMContentLoaded', async () => {
   initEvents();
   updateCurrencyUI();
-  await loadAllUnits();
+  const status = document.getElementById('load-status');
+  try {
+    const { catalog, fallbackCount } = await WolfiesUnits.load();
+    unitDB = catalog;
+    saveData.loadout = [...new Set(saveData.loadout)].filter((id) => Object.hasOwn(unitDB.allies, id));
+    if (saveData.loadout.length === 0) saveData.loadout = ['lobito'];
+    status.textContent = fallbackCount ? 'Algunas unidades usan los datos de respaldo.' : '';
+    status.hidden = fallbackCount === 0;
+    document.getElementById('btn-open-chapters').disabled = false;
+    document.getElementById('btn-enter-ch0').disabled = false;
+  } catch (error) {
+    console.error('No se pudieron preparar las unidades.', error);
+    status.textContent = 'No se pudieron preparar las unidades. Recarga la página para reintentar.';
+  }
 });

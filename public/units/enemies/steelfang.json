@@ -1,0 +1,48 @@
+{
+  "id": "steelfang",
+  "name": "Steelfang",
+  "faction": "ENEMY",
+  "isBoss": true,
+  "traits": [],
+  "color": "#64748B",
+  "scale": 1.35,
+  "chapter0Multiplier": 1.0,
+  "immunities": {
+    "stun": true,
+    "knockback": true,
+    "freeze": false
+  },
+  "knockbackImmune": true,
+  "steelfangKit": {
+    "restSeconds": 5.0,
+    "backflipStuds": 10,
+    "airSlashTravelStuds": 30,
+    "airSlashDamageMultiplier": 0.45,
+    "airSlashKnockbackStuds": 4,
+    "enrageHpThresholdRatio": 0.2,
+    "enrageReload": 0.5,
+    "enrageRestSeconds": 2.0,
+    "enrageSummons": [
+      { "unitId": "lobito_espadachin_dual", "count": 2 },
+      { "unitId": "kitsunito_ninja", "count": 2 }
+    ]
+  },
+  "stats": {
+    "hp": 1000,
+    "atk": 50,
+    "armor": 0,
+    "resistance": 0,
+    "speed": 2,
+    "range": 5,
+    "reload": 1.0
+  },
+  "icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "lobito_resortero",
+  "name": "Lobito Resortero",
+  "faction": "ENEMY",
+  "color": "#67C8F5",
+  "chapter0Multiplier": 0.5,
+  "projectile": {
+    "type": "pelotita",
+    "speedPx": 460,
+    "radius": 4
+  },
+  "stats": {
+    "hp": 40,
+    "atk": 8,
+    "armor": 0,
+    "resistance": 0,
+    "speed": 4,
+    "range": 12,
+    "reload": 0.5,
+    "dcd": 6.0,
+    "cost": 200
+  },
+  "icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png",
+    "dcd": "deploy-cooldown-icon.png",
+    "cost": "cost-icon.png"
+  }
+}

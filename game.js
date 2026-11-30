@@ -52,7 +52,8 @@ const UNIT_PATHS = {
     lobito_bateador: 'units/allies/lobito_bateador.json',
     lobito_vagabundo: 'units/allies/lobito_vagabundo.json',
     lobito_primitivo: 'units/allies/lobito_primitivo.json',
-    lobita_daga_agil: 'units/allies/lobita_daga_agil.json'
+    lobita_daga_agil: 'units/allies/lobita_daga_agil.json',
+    lobito_katana: 'units/allies/lobito_katana.json'
   },
   enemies: {
     lobito: 'units/enemies/lobito.json',
@@ -61,7 +62,9 @@ const UNIT_PATHS = {
     lobito_resortero: 'units/enemies/lobito_resortero.json',
     cachorrito_travieso: 'units/enemies/cachorrito_travieso.json',
     lobito_dodgeball: 'units/enemies/lobito_dodgeball.json',
-    lobita_daga_agil: 'units/enemies/lobita_daga_agil.json'
+    lobita_daga_agil: 'units/enemies/lobita_daga_agil.json',
+    lobito_katana: 'units/enemies/lobito_katana.json',
+    kitsunito_ninja: 'units/enemies/kitsunito_ninja.json'
   }
 };
 
@@ -101,11 +104,16 @@ const FALLBACK_UNITS = {
       name: 'Lobito Espadachín',
       faction: 'ALLY',
       color: '#DE6294',
+      antiTraits: ['red'],
+      antiTraitBonus: {
+        dmgMultiplier: 1.5,
+        defenseMultiplier: 1.25
+      },
       unlockRequirement: { stageCleared: '0-3', cost: 750 },
       stats: { hp: 70, atk: 15, armor: 0, resistance: 0, speed: 4, range: 5, reload: 1.0, dcd: 5.0, cost: 150 },
       level10: { hp: 310, atk: 55 },
       icons: { ...DEFAULT_STAT_ICONS },
-      description: 'Duelista veloz con alcance medio (5) y ataques cada 1s. Ideal para limpiar enjambres.'
+      description: 'Duelista veloz anti-Rojos con alcance medio (5) y ataques cada 1s. Ideal para limpiar enjambres y enemigos Rojos.'
     },
     lobito_resortero: {
       id: 'lobito_resortero',
@@ -155,15 +163,14 @@ const FALLBACK_UNITS = {
       rarity: 'Común',
       color: '#DEDBD8',
       spotsColor: '#59514C',
+      scale: 0.78,
       antiTraits: ['zombie'],
-      antiTraitBonus: {
-        dmgMultiplier: 1.5,
-        defenseMultiplier: 1.25
-      },
-      stats: { hp: 30, atk: 10, armor: 0, resistance: 0, speed: 6, range: 3, reload: 0.75, dcd: 1.0, cost: 30 },
-      level10: { hp: 140, atk: 38 },
+      antiZombieMode: 'normal_damage_no_revive',
+      cannotBecomeZombie: true,
+      stats: { hp: 30, atk: 5, armor: 0, resistance: -0.2, speed: 6, range: 2, reload: 0.75, dcd: 1.5, cost: 30 },
+      level10: { hp: 135, atk: 20 },
       icons: { ...DEFAULT_STAT_ICONS },
-      description: 'Común anti-zombis (outline verde). Muy rápido (6), recarga ágil (0.75s) y coste bajo (30 ¢) con manchas #59514C.'
+      description: 'Común anti-zombis: recibe daño normal de zombis y no revive como zombi, pero tiene -20% Resistance, Rango 2 y tamaño intermedio.'
     },
     lobito_primitivo: {
       id: 'lobito_primitivo',
@@ -193,7 +200,7 @@ const FALLBACK_UNITS = {
         freeze: true
       },
       knockbackImmune: true,
-      stats: { hp: 120, atk: 15, armor: 10, resistance: 0, speed: 12, range: 4, reload: 3.0, dcd: 15.0, cost: 360 },
+      stats: { hp: 120, atk: 15, armor: 10, resistance: 0, speed: 9, range: 4, reload: 3.0, dcd: 15.0, cost: 540 },
       level10: { hp: 540, atk: 60 },
       icons: { ...DEFAULT_STAT_ICONS },
       description: 'Tamaño x1.5, caminata tipo gorila, anti-Rojos (outline rojo), AoE de 2x2 studs que stunea 0.5s e inmune a stun, knockback y freeze.'
@@ -218,6 +225,26 @@ const FALLBACK_UNITS = {
       level10: { hp: 185, atk: 42 },
       icons: { ...DEFAULT_STAT_ICONS },
       description: 'Al atacar por primera vez y cada 10 golpes, salta 10 studs adelante e impacta con x3 DMG si hay un enemigo en el aterrizaje.'
+    },
+    lobito_katana: {
+      id: 'lobito_katana',
+      name: 'Lobito Katana',
+      faction: 'ALLY',
+      color: '#F43F5E',
+      antiTraits: ['dark'],
+      antiTraitBonus: {
+        dmgMultiplier: 1.5,
+        defenseMultiplier: 1.25
+      },
+      unlockRequirement: {
+        stageCleared: '0-10',
+        currency: 'wolfilletes',
+        cost: 100
+      },
+      stats: { hp: 80, atk: 10, armor: 0, resistance: 0, speed: 6, range: 4, reload: 1.0, dcd: 7.0, cost: 240 },
+      level10: { hp: 360, atk: 45 },
+      icons: { ...DEFAULT_STAT_ICONS },
+      description: 'Espadachín veloz (Speed 6) de corte preciso (Rango 4, Reload 1s) y anti-Oscuros. Se habilita tras superar la Stage 10 por 100 Wolfilletes.'
     }
   },
   enemies: {
@@ -320,6 +347,41 @@ const FALLBACK_UNITS = {
         damageMultiplier: 3.0
       },
       stats: { hp: 40, atk: 10, armor: 0, resistance: 0, speed: 5, range: 4, reload: 1.0, dcd: 5.0, cost: 180 },
+      icons: { ...DEFAULT_STAT_ICONS }
+    },
+    lobito_katana: {
+      id: 'lobito_katana',
+      name: 'Lobito Katana',
+      faction: 'ENEMY',
+      traits: [],
+      color: '#F43F5E',
+      chapter0Multiplier: 0.5,
+      stats: { hp: 80, atk: 10, armor: 0, resistance: 0, speed: 6, range: 4, reload: 1.0, dcd: 7.0, cost: 240 },
+      icons: { ...DEFAULT_STAT_ICONS }
+    },
+    kitsunito_ninja: {
+      id: 'kitsunito_ninja',
+      name: 'Kitsunito Ninja',
+      faction: 'ENEMY',
+      traits: ['red'],
+      color: '#EF4444',
+      chapter0Multiplier: 0.5,
+      projectile: {
+        type: 'shuriken',
+        speedPx: 520,
+        radius: 5,
+        color: '#F87171',
+        burstCount: 3,
+        burstInterval: 0.1
+      },
+      lowHpBurstSkill: {
+        hpThresholdRatio: 0.5,
+        atkMultiplier: 1.5,
+        blastForwardStuds: 5,
+        blastBackwardStuds: 5,
+        blastDamageMultiplier: 3.0
+      },
+      stats: { hp: 100, atk: 5, armor: 0, resistance: 0, speed: 6, range: 9, reload: 1.0 },
       icons: { ...DEFAULT_STAT_ICONS }
     }
   }
@@ -549,6 +611,44 @@ const CHAPTER_0_STAGES = [
         { at: 22.0, unitId: 'lobita_daga_agil', count: 1 }
       ]
     }
+  },
+  {
+    chapter: 0,
+    stage: 8,
+    name: 'Slashmania',
+    arenaLengthStuds: 120,
+    description: '¡Tormenta de hojas y el debut del primer enemigo Rojo: Kitsunito Ninja! Enemigos al 80% de stats base.',
+    rewardCoins: 3800,
+    replayCoins: 1150,
+    enemyMultiplier: 0.8,
+    enemyBase: { hp: 850, maxHp: 850 },
+    allyBase: { hp: 550, maxHp: 550 },
+    fieldLimits: {
+      maxEnemiesInField: 15,
+      perUnitLimit: {
+        kitsunito_ninja: 2,
+        lobito_espadachin: 4
+      }
+    },
+    spawns: {
+      mode: 'pattern',
+      loop: true,
+      cycleDuration: 14.0,
+      events: [
+        { at: 3.0, unitId: 'lobito_katana', count: 1 },
+        { at: 5.0, unitId: 'lobito_espadachin', count: 1 },
+        { at: 6.0, unitId: 'lobito_espadachin', count: 1 },
+        {
+          at: 9.0,
+          unitId: 'kitsunito_ninja',
+          count: 1,
+          logMsg: '¡Kitsunito Ninja (Rojo) entra en escena!'
+        },
+        { at: 11.0, unitId: 'lobita_daga_agil', count: 1 },
+        { at: 12.0, unitId: 'lobita_daga_agil', count: 1 },
+        { at: 14.0, unitId: 'lobito_katana', count: 1 }
+      ]
+    }
   }
 ];
 
@@ -569,7 +669,8 @@ const defaultSave = () => ({
     lobito_bateador: 1,
     lobito_vagabundo: 1,
     lobito_primitivo: 1,
-    lobita_daga_agil: 1
+    lobita_daga_agil: 1,
+    lobito_katana: 1
   },
   clearedStages: [],
   dailyStreak: 0,
@@ -602,6 +703,7 @@ function loadSave() {
         lobito_vagabundo: 1,
         lobito_primitivo: 1,
         lobita_daga_agil: 1,
+        lobito_katana: 1,
         ...(parsed.unitLevels || {})
       },
       dailyStreak: Number.isFinite(parsed.dailyStreak) ? parsed.dailyStreak : 0,
@@ -831,7 +933,14 @@ async function loadAllUnits() {
       for (const [id, path] of Object.entries(entries)) {
         const res = await fetch(path);
         if (!res.ok) throw new Error(`HTTP ${res.status} en ${path}`);
-        unitDB[faction][id] = await res.json();
+        const loaded = await res.json();
+        const fallback = FALLBACK_UNITS[faction]?.[id] || {};
+        unitDB[faction][id] = {
+          ...fallback,
+          ...loaded,
+          stats: { ...(fallback.stats || {}), ...(loaded.stats || {}) },
+          icons: { ...(fallback.icons || DEFAULT_STAT_ICONS), ...(loaded.icons || {}) }
+        };
       }
     }
     statusEl.textContent = 'Unidades JSON cargadas correctamente.';
@@ -1254,9 +1363,12 @@ function renderStagesList() {
       extraRewardText += ' + <strong>Habilita Resortero (1200 ¢)</strong>';
     } else if (st.shopUnlockAvailable === 'lobita_daga_agil') {
       extraRewardText += ' + <strong>Habilita Lobita Daga Ágil (50 Wolfilletes)</strong>';
+    } else if (st.shopUnlockAvailable === 'lobito_katana') {
+      extraRewardText += ' + <strong>Habilita Lobito Katana (100 Wolfilletes)</strong>';
     }
 
-    const multBadge = st.enemyMultiplier === 1.0 ? ' • 🔥 100% Stats' : '';
+    const multPct = Math.round((st.enemyMultiplier ?? 0.5) * 100);
+    const multBadge = multPct > 50 ? ` • 🔥 ${multPct}% Stats` : '';
 
     const card = document.createElement('div');
     card.className = 'stage-card';
@@ -1307,6 +1419,11 @@ function renderCampUnits() {
       statusBadge = `🔒 Supera ${unlockInfo.stageLabel}`;
     }
 
+    const resDisplay =
+      typeof stats.resistance === 'number' && stats.resistance !== 0
+        ? `${Math.round(stats.resistance * 100)}%`
+        : '0%';
+
     const card = document.createElement('div');
     card.className = `camp-unit-card ${isEquipped ? 'equipped' : ''} ${!isUnlocked ? 'locked-unit' : ''}`;
 
@@ -1328,6 +1445,7 @@ function renderCampUnits() {
         ${renderStatRow(unit, 'dcd', 'DCD', `${stats.dcd}s`)}
         ${renderStatRow(unit, 'cost', 'Coste', `${stats.cost} ¢`)}
         ${renderStatRow(unit, 'armor', 'Armor', stats.armor)}
+        ${stats.resistance ? renderStatRow(unit, 'resistance', 'Res', resDisplay) : ''}
       </div>
     `;
 
@@ -1498,7 +1616,9 @@ function startBattle(stageConfig) {
     allies: [],
     enemies: [],
     projectiles: [],
+    burstQueue: [],
     dashTrails: [],
+    blastZones: [],
     cooldowns,
     floatingTexts: []
   };
@@ -1611,6 +1731,8 @@ function createUnitInstance(def, stats, faction, startX) {
     traits: def.traits || [],
     antiTraits: def.antiTraits || [],
     antiTraitBonus: def.antiTraitBonus || { dmgMultiplier: 1.5, defenseMultiplier: 1.25 },
+    antiZombieMode: def.antiZombieMode || null,
+    cannotBecomeZombie: Boolean(def.cannotBecomeZombie),
     color: def.color,
     spotsColor: def.spotsColor || null,
     scale: def.scale || 1.0,
@@ -1620,6 +1742,8 @@ function createUnitInstance(def, stats, faction, startX) {
     aoeStuds: def.aoeStuds || null,
     daggerDashSkill,
     attackCountSinceDash: initialDashCharge,
+    lowHpBurstSkill: def.lowHpBurstSkill || null,
+    hasTriggeredLowHpBurst: false,
     immunities: {
       stun: Boolean(def.immunities?.stun),
       knockback: Boolean(def.immunities?.knockback || def.knockbackImmune),
@@ -1652,6 +1776,16 @@ function addFloatingText(x, y, text, color = '#fff', life = 0.9) {
   battle.floatingTexts.push({ x, y, text, color, life });
 }
 
+function matchesAntiTrait(antiTraits, targetTraits) {
+  if (!antiTraits?.length || !targetTraits?.length) return false;
+  return antiTraits.some((anti) => {
+    if (anti === 'dark' || anti === 'black') {
+      return targetTraits.includes('dark') || targetTraits.includes('black');
+    }
+    return targetTraits.includes(anti);
+  });
+}
+
 function applyKnockback(target, attackerIsAlly, distancePx = 18) {
   if (!target || target.hp <= 0 || target.isStructure) return false;
   if (target.knockbackImmune || target.immunities?.knockback) return false;
@@ -1671,21 +1805,25 @@ function applyStun(target, durationSeconds) {
 }
 
 function computeDamageToTarget(attacker, target, baseDamage) {
-  let dmg = baseDamage;
-
-  if (attacker.antiTraits?.length && target?.traits?.length) {
-    const matchesAnti = target.traits.some((tr) => attacker.antiTraits.includes(tr));
-    if (matchesAnti) {
-      dmg *= attacker.antiTraitBonus?.dmgMultiplier ?? 1.5;
-    }
+  if (
+    target?.antiZombieMode === 'normal_damage_no_revive' &&
+    attacker?.traits?.includes('zombie')
+  ) {
+    return Math.max(1, Math.round(baseDamage * 10) / 10);
   }
 
+  let dmg = baseDamage;
+
+  if (matchesAntiTrait(attacker?.antiTraits, target?.traits)) {
+    dmg *= attacker?.antiTraitBonus?.dmgMultiplier ?? 1.5;
+  }
+
+  const res = target?.resistance ?? 0;
+  dmg *= Math.max(0, 1 - res);
+
   let effectiveArmor = target?.armor || 0;
-  if (target?.antiTraits?.length && attacker?.traits?.length) {
-    const targetCountersAttacker = attacker.traits.some((tr) => target.antiTraits.includes(tr));
-    if (targetCountersAttacker) {
-      effectiveArmor *= target.antiTraitBonus?.defenseMultiplier ?? 1.25;
-    }
+  if (matchesAntiTrait(target?.antiTraits, attacker?.traits)) {
+    effectiveArmor *= target?.antiTraitBonus?.defenseMultiplier ?? 1.25;
   }
 
   const afterArmor = dmg - effectiveArmor;
@@ -1693,6 +1831,69 @@ function computeDamageToTarget(attacker, target, baseDamage) {
     return 1;
   }
   return Math.max(1, Math.round(afterArmor * 10) / 10);
+}
+
+function checkAndTriggerLowHpBurst(unit, opposingUnits, opposingBase, opposingBaseX, isAlly) {
+  const skill = unit.lowHpBurstSkill;
+  if (!skill || unit.hasTriggeredLowHpBurst || unit.hp <= 0 || unit.isStructure) return;
+
+  const threshold = skill.hpThresholdRatio ?? 0.5;
+  if (unit.hp > unit.maxHp * threshold) return;
+
+  unit.hasTriggeredLowHpBurst = true;
+  const preTransformAtk = unit.atk;
+  const atkMult = skill.atkMultiplier ?? 1.5;
+  unit.atk = Math.round(preTransformAtk * atkMult * 10) / 10;
+
+  const forwardPx = (skill.blastForwardStuds ?? 5) * STUD_TO_PX;
+  const backwardPx = (skill.blastBackwardStuds ?? 5) * STUD_TO_PX;
+  const blastDmgRaw = preTransformAtk * (skill.blastDamageMultiplier ?? 3.0);
+
+  const minX = isAlly ? unit.x - backwardPx : unit.x - forwardPx;
+  const maxX = isAlly ? unit.x + forwardPx : unit.x + backwardPx;
+
+  battle.blastZones.push({
+    x1: minX,
+    x2: maxX,
+    y: unit.y - 12,
+    color: '#EF4444',
+    life: 0.45
+  });
+
+  addFloatingText(unit.x, unit.y - 44, `🔥 ATK x${atkMult}!`, '#FCA5A5', 1.1);
+
+  for (const foe of opposingUnits) {
+    if (foe.hp <= 0) continue;
+    if (foe.x >= minX && foe.x <= maxX) {
+      const dmg = computeDamageToTarget(unit, foe, blastDmgRaw);
+      foe.hp = Math.round((foe.hp - dmg) * 10) / 10;
+      addFloatingText(foe.x, foe.y - 28, `💥 -${dmg}`, '#F87171', 0.9);
+    }
+  }
+
+  if (opposingBaseX >= minX && opposingBaseX <= maxX) {
+    const baseDmg = Math.max(1, Math.round(blastDmgRaw * 10) / 10);
+    opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - baseDmg) * 10) / 10);
+    addFloatingText(opposingBaseX, battle.laneY - 78, `💥 -${baseDmg}`, '#FBBF24', 0.9);
+  }
+}
+
+function applyDamageToUnit(attacker, target, rawDamage, textColor = '#38bdf8', suffix = '') {
+  if (!target || target.hp <= 0) return 0;
+
+  const finalDmg = computeDamageToTarget(attacker, target, rawDamage);
+  target.hp = Math.round((target.hp - finalDmg) * 10) / 10;
+  addFloatingText(target.x, target.y - 28, `-${finalDmg}${suffix}`, textColor);
+
+  if (target.hp > 0 && target.lowHpBurstSkill && !target.hasTriggeredLowHpBurst) {
+    const targetIsAlly = target.faction === 'ALLY';
+    const opposingUnits = targetIsAlly ? battle.enemies : battle.allies;
+    const opposingBase = targetIsAlly ? battle.enemyBase : battle.allyBase;
+    const opposingBaseX = targetIsAlly ? battle.enemyBaseX : battle.allyBaseX;
+    checkAndTriggerLowHpBurst(target, opposingUnits, opposingBase, opposingBaseX, targetIsAlly);
+  }
+
+  return finalDmg;
 }
 
 function performDaggerDash(unit, opposingUnits, opposingBase, opposingBaseX, isAlly) {
@@ -1736,6 +1937,9 @@ function performDaggerDash(unit, opposingUnits, opposingBase, opposingBaseX, isA
     const finalDmg = computeDamageToTarget(unit, landedTarget, rawDashDmg);
     landedTarget.hp = Math.round((landedTarget.hp - finalDmg) * 10) / 10;
     addFloatingText(landedTarget.x, landedTarget.y - 36, `⚡ -${finalDmg} (x3)`, '#C4B5FD', 1.0);
+    if (landedTarget.hp > 0 && landedTarget.lowHpBurstSkill && !landedTarget.hasTriggeredLowHpBurst) {
+      checkAndTriggerLowHpBurst(landedTarget, isAlly ? battle.allies : battle.enemies, isAlly ? battle.allyBase : battle.enemyBase, isAlly ? battle.allyBaseX : battle.enemyBaseX, !isAlly);
+    }
   } else if (Math.abs(opposingBaseX - landX) <= hitRadiusPx + 14) {
     opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - rawDashDmg) * 10) / 10);
     addFloatingText(opposingBaseX, battle.laneY - 78, `⚡ -${rawDashDmg} (x3)`, '#C4B5FD', 1.0);
@@ -1814,6 +2018,8 @@ function tryConstructWall(builder) {
     aoeStuds: null,
     daggerDashSkill: null,
     attackCountSinceDash: 0,
+    lowHpBurstSkill: null,
+    hasTriggeredLowHpBurst: false,
     immunities: { stun: true, knockback: true, freeze: true },
     knockbackImmune: true,
     knockbackOnHit: null,
@@ -1841,7 +2047,7 @@ function tryConstructWall(builder) {
   setBattleLog(`${builder.name} (${builder.faction === 'ALLY' ? 'Aliado' : 'Enemigo'}) levantó una Pared de Concreto por 11s!`);
 }
 
-function launchProjectile(shooter, target, opposingBase, opposingBaseX, isAlly) {
+function launchProjectile(shooter, target, opposingBaseX, isAlly) {
   const dir = isAlly ? 1 : -1;
   const targetX = target ? target.x : opposingBaseX;
   const projCfg = shooter.projectile;
@@ -1858,9 +2064,92 @@ function launchProjectile(shooter, target, opposingBase, opposingBaseX, isAlly) 
     damage: shooter.atk,
     knockbackOnHit: shooter.knockbackOnHit || null,
     isAlly,
+    attackerInstanceId: shooter.instanceId,
     targetInstanceId: target ? target.instanceId : null,
     hitsBase: !target
   });
+}
+
+function queueProjectileBurst(shooter, target, opposingBaseX, isAlly) {
+  const projCfg = shooter.projectile || {};
+  const count = Math.max(1, projCfg.burstCount || 1);
+  const interval = Math.max(0, projCfg.burstInterval || 0);
+
+  for (let i = 0; i < count; i++) {
+    battle.burstQueue.push({
+      delay: i * interval,
+      shooterId: shooter.instanceId,
+      isAlly,
+      targetId: target ? target.instanceId : null,
+      fallbackX: target ? target.x : opposingBaseX,
+      hitsBase: !target,
+      damage: shooter.atk,
+      speedPx: projCfg.speedPx || 520,
+      radius: projCfg.radius || 5,
+      color: projCfg.color || shooter.color,
+      knockbackOnHit: shooter.knockbackOnHit || null
+    });
+  }
+}
+
+function updateBurstQueue(dt) {
+  if (!battle.burstQueue?.length) return;
+
+  const remaining = [];
+  for (const item of battle.burstQueue) {
+    item.delay -= dt;
+    if (item.delay > 0) {
+      remaining.push(item);
+      continue;
+    }
+
+    const shooterList = item.isAlly ? battle.allies : battle.enemies;
+    const shooter = shooterList.find((u) => u.instanceId === item.shooterId && u.hp > 0);
+    if (!shooter || (shooter.stunTimer || 0) > 0) continue;
+
+    const opposingList = item.isAlly ? battle.enemies : battle.allies;
+    const opposingBaseX = item.isAlly ? battle.enemyBaseX : battle.allyBaseX;
+    const dir = item.isAlly ? 1 : -1;
+
+    let target = item.targetId
+      ? opposingList.find((u) => u.instanceId === item.targetId && u.hp > 0)
+      : null;
+
+    const rangePx = shooter.range * RANGE_TO_PX;
+    if (!target) {
+      let bestDist = Infinity;
+      for (const foe of opposingList) {
+        if (foe.hp <= 0) continue;
+        const dist = item.isAlly ? foe.x - shooter.x : shooter.x - foe.x;
+        if (dist >= -12 && dist <= rangePx && dist < bestDist) {
+          bestDist = dist;
+          target = foe;
+        }
+      }
+    }
+
+    const startX = shooter.x + dir * 14;
+    const targetX = target ? target.x : item.hitsBase ? opposingBaseX : item.fallbackX;
+
+    battle.projectiles.push({
+      x: startX,
+      y: shooter.y - 16,
+      startX,
+      targetX,
+      dir,
+      speedPx: item.speedPx,
+      radius: item.radius,
+      color: item.color,
+      damage: shooter.atk,
+      knockbackOnHit: item.knockbackOnHit,
+      isAlly: item.isAlly,
+      attackerInstanceId: shooter.instanceId,
+      targetInstanceId: target ? target.instanceId : null,
+      hitsBase: !target && item.hitsBase
+    });
+  }
+
+  battle.burstQueue = remaining;
 }
 
 function updateProjectiles(dt) {
@@ -1877,6 +2166,14 @@ function updateProjectiles(dt) {
     if (!reachedTarget) continue;
 
     p.done = true;
+
+    const shooterList = p.isAlly ? battle.allies : battle.enemies;
+    const attacker = shooterList.find((u) => u.instanceId === p.attackerInstanceId) || {
+      faction: p.isAlly ? 'ALLY' : 'ENEMY',
+      traits: [],
+      antiTraits: [],
+      antiTraitBonus: { dmgMultiplier: 1.5, defenseMultiplier: 1.25 }
+    };
 
     if (p.hitsBase) {
       const baseObj = p.isAlly ? battle.enemyBase : battle.allyBase;
@@ -1900,9 +2197,7 @@ function updateProjectiles(dt) {
       }
 
       if (target) {
-        const finalDmg = Math.max(1, p.damage - (target.armor || 0));
-        target.hp = Math.round((target.hp - finalDmg) * 10) / 10;
-        addFloatingText(target.x, target.y - 28, `-${finalDmg}`, p.isAlly ? '#38bdf8' : '#67C8F5');
+        applyDamageToUnit(attacker, target, p.damage, p.isAlly ? '#38bdf8' : '#67C8F5');
 
         if (p.knockbackOnHit?.enabled) {
           const pushed = applyKnockback(target, p.isAlly, p.knockbackOnHit.distancePx || 18);
@@ -1933,6 +2228,11 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
     }
 
     if (unit.isStructure) continue;
+
+    if (unit.lowHpBurstSkill && !unit.hasTriggeredLowHpBurst) {
+      checkAndTriggerLowHpBurst(unit, opposingUnits, opposingBase, opposingBaseX, isAlly);
+      if (unit.hp <= 0) continue;
+    }
 
     if ((unit.stunTimer || 0) > 0) {
       unit.stunTimer = Math.max(0, unit.stunTimer - dt);
@@ -1972,7 +2272,11 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
 
         if (!didDaggerDash) {
           if (unit.projectile) {
-            launchProjectile(unit, target, opposingBase, opposingBaseX, isAlly);
+            if ((unit.projectile.burstCount || 1) > 1) {
+              queueProjectileBurst(unit, target, opposingBaseX, isAlly);
+            } else {
+              launchProjectile(unit, target, opposingBaseX, isAlly);
+            }
           } else {
             const batCfg = unit.batFrenzyVsKnockbackImmune;
             if (batCfg?.enabled && target && target.knockbackImmune) {
@@ -1995,12 +2299,10 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
 
             const rawDmg = unit.atk;
             if (target) {
-              const finalDmg = computeDamageToTarget(unit, target, rawDmg);
-              target.hp = Math.round((target.hp - finalDmg) * 10) / 10;
-              addFloatingText(
-                target.x,
-                target.y - 30,
-                `-${finalDmg}`,
+              applyDamageToUnit(
+                unit,
+                target,
+                rawDmg,
                 inFrenzy ? '#2dd4bf' : isAlly ? '#38bdf8' : '#f87171'
               );
 
@@ -2019,9 +2321,7 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
                 for (const foe of opposingUnits) {
                   if (foe.hp <= 0 || foe.instanceId === target.instanceId) continue;
                   if (Math.abs(foe.x - target.x) <= halfSpanPx) {
-                    const splashDmg = computeDamageToTarget(unit, foe, rawDmg * splashMult);
-                    foe.hp = Math.round((foe.hp - splashDmg) * 10) / 10;
-                    addFloatingText(foe.x, foe.y - 24, `-${splashDmg} AoE`, '#fde047', 0.75);
+                    applyDamageToUnit(unit, foe, rawDmg * splashMult, '#fde047', ' AoE');
                     if (unit.stunOnHit?.enabled) {
                       applyStun(foe, unit.stunOnHit.durationSeconds || 0.5);
                     }
@@ -2035,9 +2335,7 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
                 for (const foe of opposingUnits) {
                   if (foe.hp <= 0 || foe.instanceId === target.instanceId) continue;
                   if (Math.abs(foe.x - target.x) <= aoeRadius) {
-                    const splash = computeDamageToTarget(unit, foe, aoeDmgBase);
-                    foe.hp = Math.round((foe.hp - splash) * 10) / 10;
-                    addFloatingText(foe.x, foe.y - 24, `-${splash} AoE`, '#5eead4', 0.75);
+                    applyDamageToUnit(unit, foe, aoeDmgBase, '#5eead4', ' AoE');
                   }
                 }
               }
@@ -2123,6 +2421,14 @@ function renderBattle() {
 
   drawBase(battle.allyBaseX, ly, battle.allyBase, '#38bdf8', 'Base Aliada');
   drawBase(battle.enemyBaseX, ly, battle.enemyBase, '#ef4444', 'Base Enemiga');
+
+  battle.blastZones.forEach((bz) => {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, bz.life / 0.45) * 0.35;
+    ctx.fillStyle = bz.color || '#EF4444';
+    ctx.fillRect(bz.x1, bz.y - 24, Math.max(10, bz.x2 - bz.x1), 36);
+    ctx.restore();
+  });
 
   battle.dashTrails.forEach((tr) => {
     ctx.save();
@@ -2297,6 +2603,15 @@ function drawUnit(unit, isAlly) {
     ctx.stroke();
   }
 
+  if (unit.id === 'lobito_katana') {
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(dir * 10, -11);
+    ctx.lineTo(dir * 27, -25);
+    ctx.stroke();
+  }
+
   if (unit.id === 'lobita_daga_agil') {
     ctx.strokeStyle = '#E2E8F0';
     ctx.lineWidth = 2.5;
@@ -2411,6 +2726,8 @@ function finishBattle(victory) {
       extraMsg += ' ¡Ya puedes reclutar al Lobito Resortero en el Campamento por 1200 ¢!';
     } else if (st.shopUnlockAvailable === 'lobita_daga_agil' && !saveData.unlockedAllies.includes('lobita_daga_agil')) {
       extraMsg += ' ¡Ya puedes reclutar a Lobita Daga Ágil en el Campamento por 50 Wolfilletes!';
+    } else if (st.shopUnlockAvailable === 'lobito_katana' && !saveData.unlockedAllies.includes('lobito_katana')) {
+      extraMsg += ' ¡Ya puedes reclutar a Lobito Katana en el Campamento por 100 Wolfilletes!';
     }
 
     persistSave();
@@ -2458,6 +2775,7 @@ function battleLoop(now) {
   }
 
   handleSpawns(dt);
+  updateBurstQueue(dt);
 
   updateFactionUnits(battle.allies, battle.enemies, battle.enemyBase, battle.enemyBaseX, true, dt);
   updateFactionUnits(battle.enemies, battle.allies, battle.allyBase, battle.allyBaseX, false, dt);
@@ -2470,6 +2788,11 @@ function battleLoop(now) {
     tr.life -= dt;
   });
   battle.dashTrails = battle.dashTrails.filter((tr) => tr.life > 0);
+
+  battle.blastZones.forEach((bz) => {
+    bz.life -= dt;
+  });
+  battle.blastZones = battle.blastZones.filter((bz) => bz.life > 0);
 
   battle.floatingTexts.forEach((ft) => {
     ft.y -= 24 * dt;

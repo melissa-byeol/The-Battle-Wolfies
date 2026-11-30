@@ -21,12 +21,12 @@ const STAGE_TRACKS = {
     src: 'menu-ost/initiation_meadows_hardstage.mp3',
     forcePlay: true
   },
-  steelfang_battle1: {
-    src: 'menu-ost/come_and_bite_hard_(steelfang_battle1).mp3',
+  outside_the_woodhouse: {
+    src: 'menu-ost/outside_the_woodhouse.mp3',
     forcePlay: true
   },
-  outside_the_woodhouse: {
-    src:  'menu-ost/outside_the_woodhouse.mp3',
+  steelfang_battle1: {
+    src: 'menu-ost/come_and_bite_hard_(steelfang_battle1).mp3',
     forcePlay: true
   }
 };
@@ -69,7 +69,8 @@ const UNIT_PATHS = {
     lobita_daga_agil: 'units/enemies/lobita_daga_agil.json',
     lobito_katana: 'units/enemies/lobito_katana.json',
     kitsunito_ninja: 'units/enemies/kitsunito_ninja.json',
-    lobito_espadachin_dual: 'units/enemies/lobito_espadachin_dual.json'
+    lobito_espadachin_dual: 'units/enemies/lobito_espadachin_dual.json',
+    steelfang: 'units/enemies/steelfang.json'
   }
 };
 
@@ -159,7 +160,7 @@ const FALLBACK_UNITS = {
       stats: { hp: 70, atk: 15, armor: 0, resistance: 0, speed: 4, range: 5, reload: 1.5, dcd: 9.0, cost: 300 },
       level10: { hp: 320, atk: 65 },
       icons: { ...DEFAULT_STAT_ICONS },
-      description: 'Bateador teal anti-ángeles e inmune al knockback. Contra enemigos inmunes acelera su recarga a 0.5s y golpea en área pequeña hasta eliminarlos.'
+      description: 'Bateador teal anti-ángeles e inmune al knockback. Contra enemigos inmunes acelera su recarga a 0.5s y golpea en área (x0.5 DMG) a los cercanos.'
     },
     lobito_vagabundo: {
       id: 'lobito_vagabundo',
@@ -404,6 +405,38 @@ const FALLBACK_UNITS = {
       },
       knockbackImmune: true,
       stats: { hp: 300, atk: 20, armor: 0, resistance: 0, speed: 2, range: 5, reload: 0.75 },
+      icons: { ...DEFAULT_STAT_ICONS }
+    },
+    steelfang: {
+      id: 'steelfang',
+      name: 'Steelfang',
+      faction: 'ENEMY',
+      isBoss: true,
+      traits: [],
+      color: '#64748B',
+      scale: 1.35,
+      chapter0Multiplier: 1.0,
+      immunities: {
+        stun: true,
+        knockback: true,
+        freeze: false
+      },
+      knockbackImmune: true,
+      steelfangKit: {
+        restSeconds: 5.0,
+        backflipStuds: 10,
+        airSlashTravelStuds: 30,
+        airSlashDamageMultiplier: 0.45,
+        airSlashKnockbackStuds: 4,
+        enrageHpThresholdRatio: 0.2,
+        enrageReload: 0.5,
+        enrageRestSeconds: 2.0,
+        enrageSummons: [
+          { unitId: 'lobito_espadachin_dual', count: 2 },
+          { unitId: 'kitsunito_ninja', count: 2 }
+        ]
+      },
+      stats: { hp: 1000, atk: 50, armor: 0, resistance: 0, speed: 2, range: 5, reload: 1.0 },
       icons: { ...DEFAULT_STAT_ICONS }
     }
   }
@@ -719,6 +752,70 @@ const CHAPTER_0_STAGES = [
           count: 1,
           logMsg: '¡Lobito Espadachín Dual entra en escena!'
         }
+      ]
+    }
+  },
+  {
+    chapter: 0,
+    stage: 10,
+    name: 'Initiation Woodhouse',
+    theme: 'initiation_woodhouse',
+    trackKey: 'steelfang_battle1',
+    arenaLengthStuds: 160,
+    description: '¡Batalla final del Chapter 0 en el dojo de Initiation Woodhouse! Steelfang lidera al 125% de stats y al 20% HP convoca refuerzos rompiendo el límite.',
+    rewardCoins: 6500,
+    replayCoins: 2000,
+    firstClearExtras: {
+      normalWhistles: 2,
+      wolfilletes: 100
+    },
+    shopUnlockAvailable: 'lobito_katana',
+    enemyMultiplier: 1.25,
+    enemyBase: { hp: 1500, maxHp: 1500 },
+    allyBase: { hp: 700, maxHp: 700 },
+    fieldLimits: {
+      maxEnemiesInField: 18,
+      perUnitLimit: {
+        steelfang: 1,
+        lobito_espadachin_dual: 2,
+        kitsunito_ninja: 2,
+        lobito_dodgeball: 2
+      }
+    },
+    spawns: {
+      mode: 'pattern',
+      loop: true,
+      cycleDuration: 30.0,
+      events: [
+        {
+          at: 0.0,
+          unitId: 'steelfang',
+          count: 1,
+          spawnOnce: true,
+          dialogue: 'Steelfang: "prepare yourself, grasshopper!!"'
+        },
+        {
+          at: 2.0,
+          unitId: 'lobito_espadachin_dual',
+          count: 1,
+          logMsg: '¡Lobito Espadachín Dual sigue el paso de Steelfang!'
+        },
+        { at: 4.0, unitId: 'cachorrito_travieso', count: 1 },
+        { at: 4.5, unitId: 'cachorrito_travieso', count: 1 },
+        { at: 5.0, unitId: 'cachorrito_travieso', count: 1 },
+        { at: 5.5, unitId: 'cachorrito_travieso', count: 1 },
+        { at: 8.0, unitId: 'lobito_katana', count: 1 },
+        { at: 9.5, unitId: 'lobito_katana', count: 1 },
+        { at: 11.5, unitId: 'lobita_daga_agil', count: 1 },
+        { at: 13.5, unitId: 'lobita_daga_agil', count: 1 },
+        { at: 16.5, unitId: 'lobito_resortero', count: 1 },
+        { at: 18.0, unitId: 'lobito_resortero', count: 1 },
+        { at: 19.5, unitId: 'lobito_resortero', count: 1 },
+        { at: 21.0, unitId: 'kitsunito_ninja', count: 1 },
+        { at: 25.0, unitId: 'cachorrito_travieso', count: 1 },
+        { at: 26.5, unitId: 'cachorrito_travieso', count: 1 },
+        { at: 28.0, unitId: 'cachorrito_travieso', count: 1 },
+        { at: 30.0, unitId: 'lobito_dodgeball', count: 1 }
       ]
     }
   }
@@ -1676,6 +1773,7 @@ function startBattle(stageConfig) {
     elapsed: 0,
     cycleTimer: 0,
     triggeredInCycle: new Set(),
+    permanentlyTriggered: new Set(),
     loopTimer: 0,
     lastFrameTime: performance.now(),
     energy: 60,
@@ -1689,6 +1787,7 @@ function startBattle(stageConfig) {
     enemies: [],
     projectiles: [],
     burstQueue: [],
+    airSlashes: [],
     dashTrails: [],
     blastZones: [],
     cooldowns,
@@ -1750,13 +1849,14 @@ function deployAlly(unitId) {
 function spawnEnemy(unitId, options = {}) {
   if (!battle || !battle.active) return false;
   const limits = battle.stage.fieldLimits;
+  const bypassLimit = Boolean(options.bypassFieldLimit);
 
-  if (battle.enemies.length >= limits.maxEnemiesInField) {
+  if (!bypassLimit && battle.enemies.length >= limits.maxEnemiesInField) {
     return false;
   }
 
   const typeLimit = limits.perUnitLimit?.[unitId];
-  if (typeof typeLimit === 'number') {
+  if (!bypassLimit && typeof typeLimit === 'number') {
     const currentOfType = battle.enemies.filter((e) => e.id === unitId && e.hp > 0).length;
     if (currentOfType >= typeLimit) {
       return false;
@@ -1776,10 +1876,14 @@ function spawnEnemy(unitId, options = {}) {
   const instance = createUnitInstance(baseDef, scaledStats, 'ENEMY', battle.enemyBaseX - 30);
   battle.enemies.push(instance);
 
+  if (options.dialogue) {
+    setBattleLog(options.dialogue);
+    addFloatingText(instance.x, battle.laneY - 64, options.dialogue, '#FDE68A', 2.4);
+  }
   if (options.shout) {
     addFloatingText(instance.x, battle.laneY - 52, `"${options.shout}"`, '#FFF7F0', 1.6);
   }
-  if (options.logMsg) {
+  if (options.logMsg && !options.dialogue) {
     setBattleLog(options.logMsg);
   }
 
@@ -1800,6 +1904,7 @@ function createUnitInstance(def, stats, faction, startX) {
     id: def.id,
     name: def.name,
     faction,
+    isBoss: Boolean(def.isBoss),
     traits: def.traits || [],
     antiTraits: def.antiTraits || [],
     antiTraitBonus: def.antiTraitBonus || { dmgMultiplier: 1.5, defenseMultiplier: 1.25 },
@@ -1816,6 +1921,10 @@ function createUnitInstance(def, stats, faction, startX) {
     attackCountSinceDash: initialDashCharge,
     lowHpBurstSkill: def.lowHpBurstSkill || null,
     hasTriggeredLowHpBurst: false,
+    steelfangKit: def.steelfangKit || null,
+    comboStep: 0,
+    restTimer: 0,
+    hasEnraged: false,
     immunities: {
       stun: Boolean(def.immunities?.stun),
       knockback: Boolean(def.immunities?.knockback || def.knockbackImmune),
@@ -1968,6 +2077,150 @@ function applyDamageToUnit(attacker, target, rawDamage, textColor = '#38bdf8', s
   return finalDmg;
 }
 
+function triggerSteelfangEnrage(boss, isAlly) {
+  const kit = boss.steelfangKit;
+  if (!kit || boss.hasEnraged || boss.hp <= 0) return;
+
+  boss.hasEnraged = true;
+  if (typeof kit.enrageReload === 'number') {
+    boss.reload = kit.enrageReload;
+    boss.attackTimer = Math.min(boss.attackTimer, boss.reload);
+  }
+  if ((boss.restTimer || 0) > 0 && typeof kit.enrageRestSeconds === 'number') {
+    boss.restTimer = Math.min(boss.restTimer, kit.enrageRestSeconds);
+  }
+
+  addFloatingText(boss.x, boss.y - 54, '⚔️ ¡FURIA 20% HP!', '#F87171', 1.3);
+  setBattleLog('¡Steelfang cae al 20% HP, desata su furia y convoca refuerzos!');
+
+  const summons = kit.enrageSummons || [];
+  if (!isAlly) {
+    for (const s of summons) {
+      const qty = s.count || 1;
+      for (let i = 0; i < qty; i++) {
+        spawnEnemy(s.unitId, {
+          bypassFieldLimit: true,
+          logMsg: i === 0 ? `¡Steelfang invoca refuerzos (${s.unitId})!` : null
+        });
+      }
+    }
+  }
+}
+
+function executeSteelfangComboStep(boss, opposingUnits, opposingBase, opposingBaseX, isAlly) {
+  const kit = boss.steelfangKit || {};
+  const dir = isAlly ? 1 : -1;
+  const step = boss.comboStep % 4;
+  const rawDmg = boss.atk;
+
+  if (step === 0 || step === 1) {
+    const slashName = step === 0 ? 'Katana Der.' : 'Katana Izq.';
+    const rangePx = boss.range * RANGE_TO_PX;
+    let target = null;
+    let closestDist = Infinity;
+
+    for (const foe of opposingUnits) {
+      if (foe.hp <= 0) continue;
+      const dist = isAlly ? foe.x - boss.x : boss.x - foe.x;
+      if (dist >= -12 && dist <= rangePx && dist < closestDist) {
+        closestDist = dist;
+        target = foe;
+      }
+    }
+
+    if (target) {
+      applyDamageToUnit(boss, target, rawDmg, '#f87171', ` (${slashName})`);
+    } else if ((isAlly ? opposingBaseX - boss.x : boss.x - opposingBaseX) <= rangePx) {
+      opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - rawDmg) * 10) / 10);
+      addFloatingText(opposingBaseX, battle.laneY - 75, `-${rawDmg}`, '#fbbf24');
+    }
+  } else if (step === 2) {
+    const tailRangePx = boss.range * RANGE_TO_PX;
+    let hitAny = false;
+    for (const foe of opposingUnits) {
+      if (foe.hp <= 0) continue;
+      if (Math.abs(foe.x - boss.x) <= tailRangePx) {
+        applyDamageToUnit(boss, foe, rawDmg, '#fb923c', ' Cola AoE');
+        hitAny = true;
+      }
+    }
+    if (!hitAny) {
+      addFloatingText(boss.x, boss.y - 36, '🌀 Giro de Cola', '#fdba74', 0.75);
+    }
+  } else if (step === 3) {
+    const backflipPx = (kit.backflipStuds ?? 10) * STUD_TO_PX;
+    const minX = battle.allyBaseX + 20;
+    const maxX = battle.enemyBaseX - 20;
+    boss.x = Math.max(minX, Math.min(maxX, boss.x - dir * backflipPx));
+
+    const travelPx = (kit.airSlashTravelStuds ?? 30) * STUD_TO_PX;
+    const slashDmg = rawDmg * (kit.airSlashDamageMultiplier ?? 0.45);
+    const kbPx = (kit.airSlashKnockbackStuds ?? 4) * STUD_TO_PX;
+
+    battle.airSlashes.push({
+      startX: boss.x,
+      x: boss.x,
+      endX: boss.x + dir * travelPx,
+      y: boss.y - 18,
+      dir,
+      speedPx: 540,
+      damage: slashDmg,
+      knockbackPx: kbPx,
+      isAlly,
+      attacker: boss,
+      hitIds: new Set(),
+      hitBase: false
+    });
+
+    addFloatingText(boss.x, boss.y - 42, '🤸 Voltereta + Corte Aéreo!', '#e2e8f0', 1.0);
+  }
+
+  boss.comboStep = (boss.comboStep + 1) % 4;
+  if (boss.comboStep === 0) {
+    boss.restTimer = boss.hasEnraged
+      ? (kit.enrageRestSeconds ?? 2.0)
+      : (kit.restSeconds ?? 5.0);
+  }
+}
+
+function updateAirSlashes(dt) {
+  if (!battle.airSlashes?.length) return;
+
+  for (const s of battle.airSlashes) {
+    const prevX = s.x;
+    s.x += s.dir * s.speedPx * dt;
+
+    const minSeg = Math.min(prevX, s.x) - 14;
+    const maxSeg = Math.max(prevX, s.x) + 14;
+    const opposingList = s.isAlly ? battle.enemies : battle.allies;
+    const opposingBase = s.isAlly ? battle.enemyBase : battle.allyBase;
+    const opposingBaseX = s.isAlly ? battle.enemyBaseX : battle.allyBaseX;
+
+    for (const foe of opposingList) {
+      if (foe.hp <= 0 || s.hitIds.has(foe.instanceId)) continue;
+      if (foe.x >= minSeg && foe.x <= maxSeg) {
+        s.hitIds.add(foe.instanceId);
+        applyDamageToUnit(s.attacker, foe, s.damage, '#e2e8f0', ' Corte');
+        if (applyKnockback(foe, s.isAlly, s.knockbackPx)) {
+          addFloatingText(foe.x, foe.y - 44, '↩ 4 studs', '#cbd5e1', 0.7);
+        }
+      }
+    }
+
+    if (!s.hitBase && opposingBaseX >= minSeg && opposingBaseX <= maxSeg) {
+      s.hitBase = true;
+      const baseDmg = Math.max(1, Math.round(s.damage * 10) / 10);
+      opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - baseDmg) * 10) / 10);
+      addFloatingText(opposingBaseX, battle.laneY - 75, `-${baseDmg}`, '#fbbf24');
+    }
+
+    const finished = s.dir === 1 ? s.x >= s.endX : s.x <= s.endX;
+    if (finished) s.done = true;
+  }
+
+  battle.airSlashes = battle.airSlashes.filter((s) => !s.done);
+}
+
 function performDaggerDash(unit, opposingUnits, opposingBase, opposingBaseX, isAlly) {
   const skill = unit.daggerDashSkill;
   if (!skill) return false;
@@ -2043,11 +2296,17 @@ function handleSpawns(dt) {
   if (sp.mode === 'pattern') {
     battle.cycleTimer += dt;
     sp.events.forEach((ev, idx) => {
-      if (!battle.triggeredInCycle.has(idx) && battle.cycleTimer >= ev.at) {
+      const alreadyDone =
+        battle.triggeredInCycle.has(idx) || battle.permanentlyTriggered.has(idx);
+      if (!alreadyDone && battle.cycleTimer >= ev.at) {
         battle.triggeredInCycle.add(idx);
+        if (ev.spawnOnce) {
+          battle.permanentlyTriggered.add(idx);
+        }
         const count = ev.count || 1;
         for (let i = 0; i < count; i++) {
           spawnEnemy(ev.unitId, {
+            dialogue: i === 0 ? ev.dialogue : null,
             shout: i === 0 ? ev.shout : null,
             logMsg: i === 0 ? ev.logMsg : null
           });
@@ -2086,6 +2345,7 @@ function tryConstructWall(builder) {
     id: builder.wallSkill.wallId,
     name: builder.wallSkill.wallName,
     faction: builder.faction,
+    isBoss: false,
     traits: [],
     antiTraits: [],
     color: '#94A3B8',
@@ -2098,6 +2358,10 @@ function tryConstructWall(builder) {
     attackCountSinceDash: 0,
     lowHpBurstSkill: null,
     hasTriggeredLowHpBurst: false,
+    steelfangKit: null,
+    comboStep: 0,
+    restTimer: 0,
+    hasEnraged: false,
     immunities: { stun: true, knockback: true, freeze: true },
     knockbackImmune: true,
     knockbackOnHit: null,
@@ -2307,9 +2571,18 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
 
     if (unit.isStructure) continue;
 
+    if (unit.steelfangKit && !unit.hasEnraged && unit.hp <= unit.maxHp * (unit.steelfangKit.enrageHpThresholdRatio ?? 0.2)) {
+      triggerSteelfangEnrage(unit, isAlly);
+    }
+
     if (unit.lowHpBurstSkill && !unit.hasTriggeredLowHpBurst) {
       checkAndTriggerLowHpBurst(unit, opposingUnits, opposingBase, opposingBaseX, isAlly);
       if (unit.hp <= 0) continue;
+    }
+
+    if ((unit.restTimer || 0) > 0) {
+      unit.restTimer = Math.max(0, unit.restTimer - dt);
+      continue;
     }
 
     if ((unit.stunTimer || 0) > 0) {
@@ -2337,6 +2610,19 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
     if (target || canHitBase) {
       unit.attackTimer -= dt;
       if (unit.attackTimer <= 0) {
+        if (unit.steelfangKit) {
+          executeSteelfangComboStep(unit, opposingUnits, opposingBase, opposingBaseX, isAlly);
+          unit.attackTimer = unit.reload;
+          if (unit.wallSkill) {
+            unit.attackCountSinceWall += 1;
+            if (unit.attackCountSinceWall >= unit.wallSkill.everyAttacks) {
+              unit.attackCountSinceWall = 0;
+              tryConstructWall(unit);
+            }
+          }
+          continue;
+        }
+
         let nextReload = unit.reload;
 
         let didDaggerDash = false;
@@ -2370,8 +2656,8 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
               }
             }
 
-            const inFrenzy = Boolean(frenzyTarget);
-            if (inFrenzy) {
+            const isAttackingKbImmune = Boolean(target?.knockbackImmune || frenzyTarget);
+            if (batCfg?.enabled && isAttackingKbImmune) {
               nextReload = batCfg.frenzyReload ?? 0.5;
             }
 
@@ -2381,7 +2667,7 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
                 unit,
                 target,
                 rawDmg,
-                inFrenzy ? '#2dd4bf' : isAlly ? '#38bdf8' : '#f87171'
+                isAttackingKbImmune ? '#2dd4bf' : isAlly ? '#38bdf8' : '#f87171'
               );
 
               if (unit.stunOnHit?.enabled) {
@@ -2407,13 +2693,14 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
                 }
               }
 
-              if (inFrenzy) {
+              const aoeAnchor = target?.knockbackImmune ? target : frenzyTarget;
+              if (batCfg?.enabled && aoeAnchor) {
                 const aoeRadius = batCfg.aoeRadiusPx || 48;
-                const aoeDmgBase = Math.max(1, Math.round(rawDmg * (batCfg.aoeDamageMultiplier ?? 0.5)));
+                const aoeMult = batCfg.aoeDamageMultiplier ?? 0.5;
                 for (const foe of opposingUnits) {
-                  if (foe.hp <= 0 || foe.instanceId === target.instanceId) continue;
-                  if (Math.abs(foe.x - target.x) <= aoeRadius) {
-                    applyDamageToUnit(unit, foe, aoeDmgBase, '#5eead4', ' AoE');
+                  if (foe.hp <= 0 || foe.instanceId === aoeAnchor.instanceId) continue;
+                  if (Math.abs(foe.x - aoeAnchor.x) <= aoeRadius) {
+                    applyDamageToUnit(unit, foe, rawDmg * aoeMult, '#5eead4', ' AoE');
                   }
                 }
               }
@@ -2481,7 +2768,11 @@ function renderBattle() {
   ctx.scale(z, z);
 
   const skyGrad = ctx.createLinearGradient(0, 0, 0, ly);
-  if (battle.stage?.theme === 'last_sunset') {
+  if (battle.stage?.theme === 'initiation_woodhouse') {
+    skyGrad.addColorStop(0, '#271208');
+    skyGrad.addColorStop(0.55, '#5c240c');
+    skyGrad.addColorStop(1, '#b45309');
+  } else if (battle.stage?.theme === 'last_sunset') {
     skyGrad.addColorStop(0, '#312e81');
     skyGrad.addColorStop(0.52, '#c2410c');
     skyGrad.addColorStop(1, '#fbbf24');
@@ -2492,16 +2783,30 @@ function renderBattle() {
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, w, ly);
 
-  ctx.fillStyle = battle.stage?.theme === 'last_sunset' ? '#166534' : '#4ade80';
-  ctx.beginPath();
-  ctx.arc(w * 0.28, ly + 35, 190, Math.PI, 0);
-  ctx.arc(w * 0.72, ly + 45, 240, Math.PI, 0);
-  ctx.fill();
+  if (battle.stage?.theme === 'initiation_woodhouse') {
+    ctx.fillStyle = '#3b1808';
+    ctx.fillRect(0, 0, w, 22);
+    ctx.fillRect(w * 0.25, 22, 14, ly - 22);
+    ctx.fillRect(w * 0.75, 22, 14, ly - 22);
+  } else {
+    ctx.fillStyle = battle.stage?.theme === 'last_sunset' ? '#166534' : '#4ade80';
+    ctx.beginPath();
+    ctx.arc(w * 0.28, ly + 35, 190, Math.PI, 0);
+    ctx.arc(w * 0.72, ly + 45, 240, Math.PI, 0);
+    ctx.fill();
+  }
 
-  ctx.fillStyle = '#15803d';
-  ctx.fillRect(0, ly, w, h - ly);
-  ctx.fillStyle = '#14532d';
-  ctx.fillRect(0, ly + 26, w, h - (ly + 26));
+  if (battle.stage?.theme === 'initiation_woodhouse') {
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(0, ly, w, h - ly);
+    ctx.fillStyle = '#451a03';
+    ctx.fillRect(0, ly + 26, w, h - (ly + 26));
+  } else {
+    ctx.fillStyle = '#15803d';
+    ctx.fillRect(0, ly, w, h - ly);
+    ctx.fillStyle = '#14532d';
+    ctx.fillRect(0, ly + 26, w, h - (ly + 26));
+  }
 
   drawBase(battle.allyBaseX, ly, battle.allyBase, '#38bdf8', 'Base Aliada');
   drawBase(battle.enemyBaseX, ly, battle.enemyBase, '#ef4444', 'Base Enemiga');
@@ -2523,6 +2828,16 @@ function renderBattle() {
     ctx.beginPath();
     ctx.moveTo(tr.x1, tr.y);
     ctx.quadraticCurveTo((tr.x1 + tr.x2) / 2, tr.y - 28, tr.x2, tr.y);
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  battle.airSlashes.forEach((s) => {
+    ctx.save();
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, 18, -Math.PI * 0.45, Math.PI * 0.45);
     ctx.stroke();
     ctx.restore();
   });
@@ -2678,6 +2993,19 @@ function drawUnit(unit, isAlly) {
     ctx.stroke();
   }
 
+  if (unit.id === 'steelfang') {
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(dir * 12, -14);
+    ctx.lineTo(dir * 32, -32);
+    ctx.moveTo(-dir * 12, -14);
+    ctx.lineTo(-dir * 32, -32);
+    ctx.moveTo(-dir * 10, -6);
+    ctx.lineTo(-dir * 28, -14);
+    ctx.stroke();
+  }
+
   if (unit.id === 'lobito_espadachin' || unit.id === 'lobito_espadachin_dual') {
     ctx.strokeStyle = '#f8fafc';
     ctx.lineWidth = 2.5;
@@ -2761,7 +3089,12 @@ function drawUnit(unit, isAlly) {
   ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444';
   ctx.fillRect(ux - barW / 2, uy - h - earH - 8, barW * pct, 5);
 
-  if ((unit.stunTimer || 0) > 0) {
+  if ((unit.restTimer || 0) > 0) {
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = 'bold 10px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`💤 ${unit.restTimer.toFixed(1)}s`, ux, uy - h - earH - 13);
+  } else if ((unit.stunTimer || 0) > 0) {
     ctx.fillStyle = '#fde047';
     ctx.font = 'bold 11px Segoe UI, sans-serif';
     ctx.textAlign = 'center';
@@ -2872,6 +3205,7 @@ function battleLoop(now) {
   updateFactionUnits(battle.allies, battle.enemies, battle.enemyBase, battle.enemyBaseX, true, dt);
   updateFactionUnits(battle.enemies, battle.allies, battle.allyBase, battle.allyBaseX, false, dt);
   updateProjectiles(dt);
+  updateAirSlashes(dt);
 
   battle.allies = battle.allies.filter((u) => u.hp > 0);
   battle.enemies = battle.enemies.filter((u) => u.hp > 0);

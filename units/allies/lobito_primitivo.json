@@ -3,7 +3,6 @@
   "name": "Lobito Primitivo",
   "faction": "ALLY",
   "rarity": "Especial",
-  "gachaWeight": 15,
   "color": "#DFE3D3",
   "scale": 1.5,
   "walkStyle": "gorilla",
@@ -32,11 +31,11 @@
     "atk": 15,
     "armor": 10,
     "resistance": 0,
-    "speed": 12,
+    "speed": 9,
     "range": 4,
     "reload": 3.0,
     "dcd": 15.0,
-    "cost": 360
+    "cost": 540
   },
   "level10": {
     "hp": 540,

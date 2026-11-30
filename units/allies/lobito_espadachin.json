@@ -3,9 +3,14 @@
   "name": "Lobito Espadachín",
   "faction": "ALLY",
   "color": "#DE6294",
+  "antiTraits": ["red"],
+  "antiTraitBonus": {
+    "dmgMultiplier": 1.5,
+    "defenseMultiplier": 1.25
+  },
   "unlockRequirement": {
     "stageCleared": "0-3",
-    "cost": 100
+    "cost": 750
   },
   "stats": {
     "hp": 70,
@@ -33,5 +38,5 @@
     "dcd": "deploy-cooldown-icon.png",
     "cost": "cost-icon.png"
   },
-  "description": "Duelista veloz con alcance medio (5) y ataques cada 1s. Ideal para limpiar enjambres."
+  "description": "Duelista veloz anti-Rojos con alcance medio (5) y ataques cada 1s. Ideal para limpiar enjambres y enemigos Rojos."
 }

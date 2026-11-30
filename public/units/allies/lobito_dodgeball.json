@@ -1,0 +1,48 @@
+{
+  "id": "lobito_dodgeball",
+  "name": "Lobito Dodgeball",
+  "faction": "ALLY",
+  "color": "#FB7185",
+  "unlockRequirement": {
+    "stageCleared": "0-6",
+    "currency": "wolfichas",
+    "cost": 2500
+  },
+  "knockbackOnHit": {
+    "enabled": true,
+    "distancePx": 18
+  },
+  "projectile": {
+    "type": "dodgeball",
+    "speedPx": 440,
+    "radius": 6,
+    "color": "#FB7185"
+  },
+  "stats": {
+    "hp": 80,
+    "atk": 20,
+    "armor": 0,
+    "resistance": 0,
+    "speed": 2,
+    "range": 15,
+    "reload": 3.0,
+    "dcd": 8.0,
+    "cost": 300
+  },
+  "level10": {
+    "hp": 360,
+    "atk": 85
+  },
+  "icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png",
+    "dcd": "deploy-cooldown-icon.png",
+    "cost": "cost-icon.png"
+  },
+  "description": "Artillero de largo alcance (15) con pelotazos que aplican knockback. Se habilita tras superar la Stage 6 por 2500 Wolfichas."
+}

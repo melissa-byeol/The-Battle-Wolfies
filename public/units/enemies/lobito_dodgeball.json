@@ -1,0 +1,39 @@
+{
+  "id": "lobito_dodgeball",
+  "name": "Lobito Dodgeball",
+  "faction": "ENEMY",
+  "color": "#FB7185",
+  "chapter0Multiplier": 0.5,
+  "knockbackOnHit": {
+    "enabled": true,
+    "distancePx": 18
+  },
+  "projectile": {
+    "type": "dodgeball",
+    "speedPx": 440,
+    "radius": 6,
+    "color": "#FB7185"
+  },
+  "stats": {
+    "hp": 80,
+    "atk": 20,
+    "armor": 0,
+    "resistance": 0,
+    "speed": 2,
+    "range": 15,
+    "reload": 3.0,
+    "dcd": 8.0,
+    "cost": 300
+  },
+  "icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png",
+    "dcd": "deploy-cooldown-icon.png",
+    "cost": "cost-icon.png"
+  }
+}

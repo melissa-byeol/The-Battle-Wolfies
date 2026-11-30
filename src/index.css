@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+    font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+  }
+}
+
+.font-display {
+  font-family: 'Cinzel Decorative', Georgia, serif;
+}
+
+.text-outline {
+  text-shadow:
+    -2px -2px 0 #1b0f06,
+    2px -2px 0 #1b0f06,
+    -2px 2px 0 #1b0f06,
+    2px 2px 0 #1b0f06,
+    0 4px 6px rgba(0, 0, 0, 0.65);
+}
+
+.text-outline-sm {
+  text-shadow:
+    -1px -1px 0 #1b0f06,
+    1px -1px 0 #1b0f06,
+    -1px 1px 0 #1b0f06,
+    1px 1px 0 #1b0f06,
+    0 2px 3px rgba(0, 0, 0, 0.55);
+}
+
+/* Madera tallada estilo Stick War */
+.wood-panel {
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(90, 52, 20, 0.25) 0px,
+      rgba(90, 52, 20, 0.25) 3px,
+      transparent 3px,
+      transparent 11px
+    ),
+    linear-gradient(180deg, #9d6328 0%, #7d4a1b 52%, #5e3411 100%);
+  border: 3px solid #3c200a;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 224, 165, 0.35),
+    inset 0 -3px 0 rgba(36, 17, 4, 0.65),
+    0 6px 14px rgba(0, 0, 0, 0.55);
+}
+
+.wood-panel-dark {
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(45, 24, 7, 0.3) 0px,
+      rgba(45, 24, 7, 0.3) 4px,
+      transparent 4px,
+      transparent 14px
+    ),
+    linear-gradient(180deg, #653a14 0%, #4b2a0d 60%, #371e08 100%);
+  border: 3px solid #281404;
+  box-shadow:
+    inset 0 2px 0 rgba(235, 185, 110, 0.22),
+    inset 0 -3px 0 rgba(20, 9, 2, 0.7),
+    0 8px 18px rgba(0, 0, 0, 0.6);
+}
+
+/* Botones glossy arcade */
+.glossy-btn {
+  position: relative;
+  border-style: solid;
+  border-width: 3px;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.35),
+    0 5px 10px rgba(0, 0, 0, 0.45);
+  transition: transform 0.08s ease, filter 0.12s ease;
+}
+
+.glossy-btn::after {
+  content: '';
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 3px;
+  height: 38%;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.02) 100%);
+  pointer-events: none;
+}
+
+.glossy-btn:active:not(:disabled) {
+  transform: translateY(2px) scale(0.98);
+  filter: brightness(0.95);
+}
+
+.glossy-red {
+  background: linear-gradient(180deg, #ff4545 0%, #d81b1b 55%, #a10f0f 100%);
+  border-color: #5c0707;
+}
+
+.glossy-blue {
+  background: linear-gradient(180deg, #4b8bff 0%, #245cd4 55%, #163b91 100%);
+  border-color: #0b2259;
+}
+
+.glossy-green {
+  background: linear-gradient(180deg, #45e038 0%, #24a81d 55%, #167311 100%);
+  border-color: #0b4208;
+}
+
+.glossy-orange {
+  background: linear-gradient(180deg, #ff962e 0%, #de640c 55%, #a64104 100%);
+  border-color: #592002;
+}
+
+.glossy-yellow {
+  background: linear-gradient(180deg, #ffe24a 0%, #e0ab10 55%, #a87904 100%);
+  border-color: #5e4102;
+}
+
+.glossy-purple {
+  background: linear-gradient(180deg, #d84bff 0%, #9b1fd4 55%, #6a0f99 100%);
+  border-color: #3d0659;
+}
+
+/* Scrollbar oculta para carrusel */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes cloud-drift-slow {
+  0% {
+    transform: translateX(-12%);
+  }
+  100% {
+    transform: translateX(112vw);
+  }
+}
+
+@keyframes cloud-drift-med {
+  0% {
+    transform: translateX(-18%);
+  }
+  100% {
+    transform: translateX(115vw);
+  }
+}
+
+.animate-cloud-slow {
+  animation: cloud-drift-slow 58s linear infinite;
+}
+
+.animate-cloud-med {
+  animation: cloud-drift-med 42s linear infinite;
+}
+

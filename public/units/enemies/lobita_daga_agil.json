@@ -1,0 +1,36 @@
+{
+  "id": "lobita_daga_agil",
+  "name": "Lobita Daga Ágil",
+  "faction": "ENEMY",
+  "traits": [],
+  "color": "#8074E7",
+  "chapter0Multiplier": 0.5,
+  "daggerDashSkill": {
+    "everyAttacks": 10,
+    "startCharged": true,
+    "jumpStuds": 10,
+    "damageMultiplier": 3.0
+  },
+  "stats": {
+    "hp": 40,
+    "atk": 10,
+    "armor": 0,
+    "resistance": 0,
+    "speed": 5,
+    "range": 4,
+    "reload": 1.0,
+    "dcd": 5.0,
+    "cost": 180
+  },
+  "icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png",
+    "dcd": "deploy-cooldown-icon.png",
+    "cost": "cost-icon.png"
+  }
+}

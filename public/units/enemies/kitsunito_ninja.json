@@ -1,0 +1,41 @@
+{
+  "id": "kitsunito_ninja",
+  "name": "Kitsunito Ninja",
+  "faction": "ENEMY",
+  "traits": ["red"],
+  "color": "#EF4444",
+  "chapter0Multiplier": 0.5,
+  "projectile": {
+    "type": "shuriken",
+    "speedPx": 520,
+    "radius": 5,
+    "color": "#F87171",
+    "burstCount": 3,
+    "burstInterval": 0.1
+  },
+  "lowHpBurstSkill": {
+    "hpThresholdRatio": 0.5,
+    "atkMultiplier": 1.5,
+    "blastForwardStuds": 5,
+    "blastBackwardStuds": 5,
+    "blastDamageMultiplier": 3.0
+  },
+  "stats": {
+    "hp": 100,
+    "atk": 5,
+    "armor": 0,
+    "resistance": 0,
+    "speed": 6,
+    "range": 9,
+    "reload": 1.0
+  },
+  "icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png"
+  }
+}

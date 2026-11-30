@@ -1,0 +1,48 @@
+{
+  "id": "lobito_bateador",
+  "name": "Lobito Bateador",
+  "faction": "ALLY",
+  "rarity": "Especial",
+  "gachaWeight": 25,
+  "color": "#14B8A6",
+  "unlockMethod": "normal_whistle",
+  "antiTraits": ["angel"],
+  "antiTraitBonus": {
+    "dmgMultiplier": 1.5,
+    "defenseMultiplier": 1.25
+  },
+  "knockbackImmune": true,
+  "batFrenzyVsKnockbackImmune": {
+    "enabled": true,
+    "frenzyReload": 0.5,
+    "aoeRadiusPx": 48,
+    "aoeDamageMultiplier": 0.5
+  },
+  "stats": {
+    "hp": 70,
+    "atk": 15,
+    "armor": 0,
+    "resistance": 0,
+    "speed": 4,
+    "range": 5,
+    "reload": 1.5,
+    "dcd": 9.0,
+    "cost": 300
+  },
+  "level10": {
+    "hp": 320,
+    "atk": 65
+  },
+  "icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png",
+    "dcd": "deploy-cooldown-icon.png",
+    "cost": "cost-icon.png"
+  },
+  "description": "Bateador teal anti-ángeles e inmune al knockback. Contra enemigos inmunes al knockback acelera su recarga a 0.5s y golpea en área pequeña hasta eliminarlos."
+}

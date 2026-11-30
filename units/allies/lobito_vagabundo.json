@@ -3,28 +3,26 @@
   "name": "Lobito Vagabundo",
   "faction": "ALLY",
   "rarity": "Común",
-  "gachaWeight": 60,
   "color": "#DEDBD8",
   "spotsColor": "#59514C",
+  "scale": 0.78,
   "antiTraits": ["zombie"],
-  "antiTraitBonus": {
-    "dmgMultiplier": 1.5,
-    "defenseMultiplier": 1.25
-  },
+  "antiZombieMode": "normal_damage_no_revive",
+  "cannotBecomeZombie": true,
   "stats": {
     "hp": 30,
-    "atk": 10,
+    "atk": 5,
     "armor": 0,
-    "resistance": 0,
+    "resistance": -0.2,
     "speed": 6,
-    "range": 3,
+    "range": 2,
     "reload": 0.75,
-    "dcd": 1.0,
+    "dcd": 1.5,
     "cost": 30
   },
   "level10": {
-    "hp": 140,
-    "atk": 38
+    "hp": 135,
+    "atk": 20
   },
   "icons": {
     "hp": "health-icon.png",
@@ -37,5 +35,5 @@
     "dcd": "deploy-cooldown-icon.png",
     "cost": "cost-icon.png"
   },
-  "description": "Común anti-zombis (outline verde). Muy rápido (6), recarga ágil (0.75s) y coste bajo (30 ¢) con manchas #59514C."
+  "description": "Común anti-zombis: recibe daño normal de zombis y no revive como zombi, pero tiene -20% Resistance, Rango 2 y tamaño intermedio."
 }

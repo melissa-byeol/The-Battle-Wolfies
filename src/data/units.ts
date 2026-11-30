@@ -1,6 +1,6 @@
 import type { StatKey, UnitDB, UnitDefinition } from '../types/game';
 
-export const STAT_ICONS_DIR = '/stat-icons/';
+export const STAT_ICONS_DIR = 'stat-icons/';
 
 export const DEFAULT_STAT_ICONS: Record<StatKey, string> = {
   hp: 'health-icon.png',
@@ -33,29 +33,29 @@ const UNIT_PATHS: {
   enemies: Record<string, string>;
 } = {
   allies: {
-    lobito: '/units/allies/lobito.json',
-    lobito_obrero: '/units/allies/lobito_obrero.json',
-    lobito_espadachin: '/units/allies/lobito_espadachin.json',
-    lobito_resortero: '/units/allies/lobito_resortero.json',
-    lobito_bateador: '/units/allies/lobito_bateador.json',
-    lobito_vagabundo: '/units/allies/lobito_vagabundo.json',
-    lobito_primitivo: '/units/allies/lobito_primitivo.json',
-    lobita_daga_agil: '/units/allies/lobita_daga_agil.json',
-    lobito_katana: '/units/allies/lobito_katana.json',
-    lobito_dodgeball: '/units/allies/lobito_dodgeball.json'
+    lobito: 'units/allies/lobito.json',
+    lobito_obrero: 'units/allies/lobito_obrero.json',
+    lobito_espadachin: 'units/allies/lobito_espadachin.json',
+    lobito_resortero: 'units/allies/lobito_resortero.json',
+    lobito_bateador: 'units/allies/lobito_bateador.json',
+    lobito_vagabundo: 'units/allies/lobito_vagabundo.json',
+    lobito_primitivo: 'units/allies/lobito_primitivo.json',
+    lobita_daga_agil: 'units/allies/lobita_daga_agil.json',
+    lobito_katana: 'units/allies/lobito_katana.json',
+    lobito_dodgeball: 'units/allies/lobito_dodgeball.json'
   },
   enemies: {
-    lobito: '/units/enemies/lobito.json',
-    lobito_obrero: '/units/enemies/lobito_obrero.json',
-    lobito_espadachin: '/units/enemies/lobito_espadachin.json',
-    lobito_resortero: '/units/enemies/lobito_resortero.json',
-    cachorrito_travieso: '/units/enemies/cachorrito_travieso.json',
-    lobito_dodgeball: '/units/enemies/lobito_dodgeball.json',
-    lobita_daga_agil: '/units/enemies/lobita_daga_agil.json',
-    lobito_katana: '/units/enemies/lobito_katana.json',
-    kitsunito_ninja: '/units/enemies/kitsunito_ninja.json',
-    lobito_espadachin_dual: '/units/enemies/lobito_espadachin_dual.json',
-    steelfang: '/units/enemies/steelfang.json'
+    lobito: 'units/enemies/lobito.json',
+    lobito_obrero: 'units/enemies/lobito_obrero.json',
+    lobito_espadachin: 'units/enemies/lobito_espadachin.json',
+    lobito_resortero: 'units/enemies/lobito_resortero.json',
+    cachorrito_travieso: 'units/enemies/cachorrito_travieso.json',
+    lobito_dodgeball: 'units/enemies/lobito_dodgeball.json',
+    lobita_daga_agil: 'units/enemies/lobita_daga_agil.json',
+    lobito_katana: 'units/enemies/lobito_katana.json',
+    kitsunito_ninja: 'units/enemies/kitsunito_ninja.json',
+    lobito_espadachin_dual: 'units/enemies/lobito_espadachin_dual.json',
+    steelfang: 'units/enemies/steelfang.json'
   }
 };
 

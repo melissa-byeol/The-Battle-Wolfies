@@ -2,19 +2,19 @@ import type { StageConfig, WolfSkin } from '../types/game';
 
 export const STAGE_TRACKS: Record<string, { src: string; forcePlay: boolean }> = {
   menu: {
-    src: '/menu-ost/initiation_meadows_menu.mp3',
+    src: 'menu-ost/initiation_meadows_menu.mp3',
     forcePlay: false
   },
   hardstage: {
-    src: '/menu-ost/initiation_meadows_hardstage.mp3',
+    src: 'menu-ost/initiation_meadows_hardstage.mp3',
     forcePlay: true
   },
   outside_the_woodhouse: {
-    src: '/menu-ost/outside_the_woodhouse.mp3',
+    src: 'menu-ost/outside_the_woodhouse.mp3',
     forcePlay: false
   },
   steelfang_battle1: {
-    src: '/menu-ost/come_and_bite_hard_(steelfang_battle1).mp3',
+    src: 'menu-ost/come_and_bite_hard_(steelfang_battle1).mp3',
     forcePlay: true
   }
 };
